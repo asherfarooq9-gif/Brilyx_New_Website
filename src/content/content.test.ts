@@ -1,8 +1,11 @@
 import { existsSync } from "node:fs"
 import path from "node:path"
 import { describe, expect, it } from "vitest"
-import { SERVICE_OPTIONS } from "@/lib/contact-schema"
+import { SCENES } from "@/components/stage/scenes"
+import { SERVICE_OPTIONS } from "@/lib/service-options"
 import { builds, projects } from "./projects"
+import { guides } from "./guides"
+import { serviceSeo } from "./service-seo"
 import { services } from "./services"
 
 describe("content integrity", () => {
@@ -35,5 +38,22 @@ describe("content integrity", () => {
 
   it("offers every service in the contact form", () => {
     expect(SERVICE_OPTIONS.map((option) => option.value)).toEqual([...slugs, "not-sure"])
+  })
+
+  it("keeps titles and descriptions short enough for search results", () => {
+    const pages = [...Object.values(serviceSeo).map(({ title, description }) => ({ title, description })), ...guides.map((guide) => ({ title: guide.seoTitle, description: guide.description }))]
+    for (const page of pages) {
+      expect(page.title.length, page.title).toBeLessThanOrEqual(51)
+      expect(page.description.length, page.description).toBeGreaterThanOrEqual(110)
+      expect(page.description.length, page.description).toBeLessThanOrEqual(160)
+    }
+    expect(new Set(pages.map((page) => page.title)).size).toBe(pages.length)
+    expect(new Set(pages.map((page) => page.description)).size).toBe(pages.length)
+  })
+
+  it("has pictures and films for every chrome scene", () => {
+    for (const name of Object.keys(SCENES)) {
+      for (const file of [`${name}-wide.webp`, `${name}-tall.webp`, `${name}.mp4`]) expect(existsSync(path.join(process.cwd(), "public/stage", file)), file).toBe(true)
+    }
   })
 })

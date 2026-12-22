@@ -1,4 +1,4 @@
-.demo { overflow: hidden; color: var(--navy); background: #fff; border-radius: 1.6rem;  }
+.demo { position: relative; --muted: #6e6e73; overflow: hidden; color: var(--navy); background: #fff; border-radius: 1.6rem;  }
 .demo-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 0.2rem 1rem; min-height: 3.25rem; padding: 0.4rem clamp(1rem, 2.5vw, 1.75rem); border-bottom: 1.5px solid var(--line); }
 .demo-bar strong { font-weight: 650; }
 .demo-bar span { color: var(--muted); font-size: 0.9rem; }

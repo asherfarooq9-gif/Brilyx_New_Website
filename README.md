@@ -40,9 +40,24 @@ src/fonts/                Inter (SIL Open Font License)
 
 Add `data-fade` to an element and it comes softly into focus the first time it is seen. Without JavaScript, or with `prefers-reduced-motion`, everything is simply visible.
 
-`<Stage object="logo | pages | voice | links" />` draws a chrome object. It loads after the page is readable, runs only while on screen and lowers its own resolution on slow devices. Without WebGL it shows the flat logo. Drag to spin the object; move over the floor to make ripples.
+`<Stage scenes={["hero"]} />` shows a chrome scene from `components/stage/scenes.ts`. Every scene has a still picture underneath, then:
+
+- **Phones** (tall screens) play a 6-second film, which the phone decodes in hardware.
+- **Computers with a graphics chip** draw it live. It pauses off the screen, lowers its own resolution when frames are slow, and goes back to the picture if that isn't enough.
+- **Reduced motion, data saver or no graphics chip:** the picture stays.
+
+After changing a scene or the logo, run `node scripts/render-stage.mjs` to redraw the files in `public/stage` (setup is explained in the script).
+
+Keep it fast: no CSS blur on phones, no animated gradients, and nothing on the first screen may start invisible.
 
 On Apple devices the text uses the system font. Everywhere else it uses Inter.
+
+## Search
+
+- `lib/seo.ts`: `pageMeta()` gives each page its title, description, address and share card. It also holds the company details for structured data.
+- `content/service-seo.ts`: heading, title, description, questions and related services for each service.
+- `content/guides.ts`: the guides. Add a record and the page, links and sitemap follow. Update `updated` only when the text really changes.
+- `npm test` checks title and description lengths and that none repeat.
 
 ## Content rules
 
@@ -77,4 +92,4 @@ Or with the CLI: `npm i -g vercel && vercel` (preview) / `vercel --prod`.
 - The logo paths in `components/ui/logo-paths.ts` were traced from the supplied PNG. Swap in the designer's SVG if you have it.
 - No analytics, cookie banner or privacy policy page is included.
 - The in-memory rate limiter does not share state across serverless instances. Add Vercel Firewall/BotID or a shared store if the form is abused.
-- Performance targets (LCP ≤ 2.5 s, CLS ≤ 0.1, INP ≤ 200 ms) are goals; no Lighthouse score has been measured yet. Run `npx lighthouse http://localhost:3000 --view` against `npm run start` once real images are in.
+- Performance targets (LCP ≤ 2.5 s, CLS ≤ 0.1, INP ≤ 200 ms) are goals; local Lighthouse runs (mobile, December 2026) scored 97 to 100 for speed. Field data from real visitors is still missing. Run `npx lighthouse http://localhost:3000 --view` against `npm run start` once real images are in.

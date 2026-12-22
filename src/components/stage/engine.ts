@@ -1,13 +1,18 @@
 import * as THREE from "three"
-import { OBJECT_KEYS, type ObjectKey } from "./object-keys"
-import { createObjects } from "./objects"
-import { FLOOR_FRAGMENT, FLOOR_VERTEX, METAL_FRAGMENT, METAL_VERTEX, RIPPLE_COUNT } from "./shaders"
+import type { ObjectKey } from "./object-keys"
+import { createObject, type StageObject } from "./objects"
+import { FLOOR_FRAGMENT, FLOOR_VERTEX, METAL_FRAGMENT, METAL_VERTEX, PANORAMA_FRAGMENT, RIPPLE_COUNT } from "./shaders"
+import { createNoiseTextures } from "./textures"
 
 export type StageOptions = {
   /** Vertical position of the object: 0 is the middle of the canvas, positive is lower. */
   drop: number
   /** Object size on wide and narrow screens. */
   size: readonly [wide: number, narrow: number]
+  /** Called when the device can't keep up even at the lowest quality. */
+  onTooSlow?: () => void
+  /** Allows software rendering, which is far too slow for live use. Only the picture script needs it. */
+  allowSoftware?: boolean
 }
 
 export type StageEngine = {
@@ -19,7 +24,10 @@ export type StageEngine = {
   ripple: (x: number, y: number) => void
   start: () => void
   stop: () => void
-  drawStill: () => void
+  /** Resolves when the shaders are ready, so the first frame doesn't freeze the page. */
+  ready: Promise<unknown>
+  /** Draws one exact moment, for the picture script. */
+  drawAt: (seconds: number, radians: number) => void
   resize: () => void
   destroy: () => void
 }
@@ -28,15 +36,17 @@ const FOV = 32
 const CAMERA_HEIGHT = 1.35
 const CAMERA_DISTANCE = 6.6
 /** Quality steps: the renderer drops one whenever frames stay slow. */
-const PIXEL_RATIOS = [1.75, 1.25, 0.9, 0.65] as const
+const PIXEL_RATIOS = [1.5, 1.15, 0.85, 0.65] as const
 const SLOW_FRAME_MS = 24
+const TOO_SLOW_FRAME_MS = 45
+const PANORAMA_SIZE = [512, 256] as const
 
 const follow = (rate: number, delta: number) => 1 - Math.exp(-rate * delta)
 
-export function createStage(canvas: HTMLCanvasElement, first: ObjectKey, options: StageOptions): StageEngine | null {
+export function createStage(canvas: HTMLCanvasElement, keys: readonly ObjectKey[], options: StageOptions): StageEngine | null {
   let renderer: THREE.WebGLRenderer
   try {
-    renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance" })
+    renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance", failIfMajorPerformanceCaveat: !options.allowSoftware })
   } catch {
     return null
   }
@@ -44,7 +54,10 @@ export function createStage(canvas: HTMLCanvasElement, first: ObjectKey, options
   renderer.outputColorSpace = THREE.LinearSRGBColorSpace
   renderer.autoClear = false
 
+  const first = keys[0]
   const time = { value: 0 }
+  const textures = createNoiseTextures()
+  const panorama = new THREE.WebGLRenderTarget(PANORAMA_SIZE[0], PANORAMA_SIZE[1], { depthBuffer: false, wrapS: THREE.RepeatWrapping })
   const ripples = Array.from({ length: RIPPLE_COUNT }, () => new THREE.Vector3(0, 0, -100))
   let nextRipple = 0
   const floor = new THREE.ShaderMaterial({
@@ -60,6 +73,9 @@ export function createStage(canvas: HTMLCanvasElement, first: ObjectKey, options
       uYaw: { value: 0 },
       uFloor: { value: 1 },
       uRipples: { value: ripples },
+      uHasRipples: { value: false },
+      uSlope: { value: textures.slope },
+      uPanorama: { value: panorama.texture },
     },
   })
   const backScene = new THREE.Scene()
@@ -68,33 +84,41 @@ export function createStage(canvas: HTMLCanvasElement, first: ObjectKey, options
   const backdrop = new THREE.Mesh(cover, floor)
   backdrop.frustumCulled = false
   backScene.add(backdrop)
+  const studio = new THREE.ShaderMaterial({ vertexShader: FLOOR_VERTEX, fragmentShader: PANORAMA_FRAGMENT, depthTest: false, depthWrite: false, uniforms: { uTime: time } })
+  const studioScene = new THREE.Scene()
+  const studioCover = new THREE.Mesh(cover, studio)
+  studioCover.frustumCulled = false
+  studioScene.add(studioCover)
 
   const scene = new THREE.Scene()
-  const alphas = Object.fromEntries(OBJECT_KEYS.map((key) => [key, { value: key === first ? 1 : 0 }])) as Record<ObjectKey, { value: number }>
-  const materials: THREE.ShaderMaterial[] = [floor]
-  const sets = [0, 1].map((mirror) => {
-    let current: ObjectKey = "logo"
-    const objects = createObjects((parent, geometry, isAccent = false) => {
-      // Each object fades on its own, so its metal needs its own opacity.
-      const material = new THREE.ShaderMaterial({
-        vertexShader: METAL_VERTEX,
-        fragmentShader: METAL_FRAGMENT,
-        transparent: true,
-        uniforms: { uTime: time, uMirror: { value: mirror }, uAlpha: alphas[current], uAccent: { value: isAccent ? 1 : 0 } },
+  const materials: THREE.ShaderMaterial[] = [floor, studio]
+  const actors = [...new Set(keys)].map((key) => {
+    // Each object fades on its own, so its metal needs its own opacity.
+    const alpha = { value: key === first ? 1 : 0 }
+    const copies = [0, 1].map((mirror): StageObject => {
+      const metalOf = [0, 1].map((accent) => {
+        const material = new THREE.ShaderMaterial({
+          vertexShader: METAL_VERTEX,
+          fragmentShader: METAL_FRAGMENT,
+          transparent: true,
+          uniforms: { uTime: time, uMirror: { value: mirror }, uAlpha: alpha, uAccent: { value: accent }, uWobble: { value: textures.wobble }, uPanorama: { value: panorama.texture } },
+        })
+        materials.push(material)
+        return material
       })
-      materials.push(material)
-      const mesh = new THREE.Mesh(geometry, material)
-      mesh.renderOrder = mirror ? 0 : 1
-      parent.add(mesh)
-      return mesh
-    }, (key) => {
-      current = key
+      const copy = createObject(key, (parent, geometry, isAccent = false) => {
+        const mesh = new THREE.Mesh(geometry, metalOf[isAccent ? 1 : 0])
+        mesh.renderOrder = mirror ? 0 : 1
+        parent.add(mesh)
+        return mesh
+      })
+      const root = new THREE.Group()
+      root.scale.y = mirror ? -1 : 1
+      root.add(copy.group)
+      scene.add(root)
+      return copy
     })
-    const root = new THREE.Group()
-    root.scale.y = mirror ? -1 : 1
-    OBJECT_KEYS.forEach((key) => root.add(objects[key].group))
-    scene.add(root)
-    return objects
+    return { key, alpha, copies }
   })
 
   const camera = new THREE.PerspectiveCamera(FOV, 1, 0.1, 40)
@@ -144,13 +168,11 @@ export function createStage(canvas: HTMLCanvasElement, first: ObjectKey, options
     floor.uniforms.uYaw.value = shown.x * 0.036
     floor.uniforms.uFloor.value = entrance
 
-    OBJECT_KEYS.forEach((key) => {
-      const alpha = alphas[key]
+    actors.forEach(({ key, alpha, copies }) => {
       const goal = key === target ? 1 : 0
       alpha.value += (goal - alpha.value) * follow(goal ? 3.4 : 7, delta)
       const eased = alpha.value
-      sets.forEach((objects) => {
-        const { group, animate } = objects[key]
+      copies.forEach(({ group, animate }) => {
         group.visible = eased > 0.01
         if (!group.visible) return
         animate(time.value)
@@ -160,6 +182,10 @@ export function createStage(canvas: HTMLCanvasElement, first: ObjectKey, options
         group.rotation.set(shown.y * 0.1, -0.35 + shown.turn + dragged + shown.x * 0.3 + Math.sin(time.value * 0.32) * 0.22 + (1 - entrance) * 1.6, 0)
       })
     })
+    floor.uniforms.uHasRipples.value = ripples.some((ripple) => time.value - ripple.z < 4)
+    renderer.setRenderTarget(panorama)
+    renderer.render(studioScene, camera)
+    renderer.setRenderTarget(null)
     renderer.clear()
     renderer.render(backScene, camera)
     renderer.render(scene, camera)
@@ -176,6 +202,9 @@ export function createStage(canvas: HTMLCanvasElement, first: ObjectKey, options
       quality += 1
       slowFrames = 0
       resize()
+    } else if (slowFrames > 90 && elapsed > TOO_SLOW_FRAME_MS) {
+      options.onTooSlow?.()
+      return
     }
     frame = requestAnimationFrame(loop)
   }
@@ -206,10 +235,11 @@ export function createStage(canvas: HTMLCanvasElement, first: ObjectKey, options
       frame = requestAnimationFrame(loop)
     },
     stop: () => cancelAnimationFrame(frame),
-    /** One finished picture, for people who prefer less motion. */
-    drawStill() {
+    ready: renderer.compileAsync(scene, camera),
+    drawAt(seconds, radians) {
       entrance = 1
-      OBJECT_KEYS.forEach((key) => (alphas[key].value = key === target ? 1 : 0))
+      time.value = seconds
+      shown.turn = turn = radians
       draw(0)
     },
     destroy() {
@@ -219,6 +249,9 @@ export function createStage(canvas: HTMLCanvasElement, first: ObjectKey, options
       })
       materials.forEach((material) => material.dispose())
       cover.dispose()
+      panorama.dispose()
+      textures.wobble.dispose()
+      textures.slope.dispose()
       renderer.dispose()
     },
   }

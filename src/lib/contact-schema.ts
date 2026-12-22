@@ -1,10 +1,5 @@
 import { z } from "zod"
-import { services } from "@/content/services"
-
-export const SERVICE_OPTIONS = [
-  ...services.map((service) => ({ value: service.slug, label: service.title })),
-  { value: "not-sure" as const, label: "Not sure yet" },
-]
+import { SERVICE_OPTIONS } from "./service-options"
 
 const serviceValues = SERVICE_OPTIONS.map((option) => option.value) as [
   (typeof SERVICE_OPTIONS)[number]["value"],
@@ -41,8 +36,4 @@ export function toFieldErrors(error: z.ZodError): Partial<Record<ContactField, s
     if (field && !errors[field]) errors[field] = issue.message
   }
   return errors
-}
-
-export function serviceLabel(value: ContactInput["service"]): string {
-  return SERVICE_OPTIONS.find((option) => option.value === value)?.label ?? value
 }

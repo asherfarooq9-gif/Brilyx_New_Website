@@ -16,7 +16,7 @@ export const site = {
   url: resolveSiteUrl(),
   tagline: "Work that runs itself.",
   description:
-    "BRILYX builds custom AI agents, automation, websites and apps for companies. Knowledge agents, support agents, voice agents and document AI, built around how you work.",
+    "BRILYX is an AI automation agency and software house. We build AI agents, RAG knowledge assistants, voice agents, chatbots, websites and apps for companies.",
   email: "brilyx.0@gmail.com",
   whatsapp: { display: "+92 339 5224149", href: "https://wa.me/923395224149" },
   social: [
@@ -25,6 +25,7 @@ export const site = {
   nav: [
     { label: "Services", href: "/services" },
     { label: "Work", href: "/work" },
+    { label: "Guides", href: "/guides" },
     { label: "About", href: "/about" },
   ],
 } as const

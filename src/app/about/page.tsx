@@ -1,18 +1,18 @@
-import type { Metadata } from "next"
 import { PageHero } from "@/components/sections/PageHero"
 import { Process } from "@/components/sections/Process"
 import { principles } from "@/content/approach"
+import { pageMeta } from "@/lib/seo"
 
-export const metadata: Metadata = {
-  title: "About",
-  description: "BRILYX is a small engineering studio in Rawalpindi, Pakistan, building AI agents, automation, websites and apps.",
-  alternates: { canonical: "/about" },
-}
+export const metadata = pageMeta({
+  title: "About Our AI & Software Studio",
+  description: "BRILYX is a small AI and software studio in Rawalpindi, Pakistan. We design, write and test AI agents, automation, websites and apps ourselves.",
+  path: "/about",
+})
 
 export default function AboutPage() {
   return (
     <>
-      <PageHero title="A small studio for useful software." lead="We design, write and test the whole thing ourselves, from the first screen to the model behind it." />
+      <PageHero kicker="AI and software studio in Rawalpindi, Pakistan" title="A small studio for useful software." lead="We design, write and test the whole thing ourselves, from the first screen to the model behind it." />
       <section className="sec grey" aria-labelledby="belief-title">
         <div className="wrap narrow">
           <h2 id="belief-title" className="t2" data-fade>

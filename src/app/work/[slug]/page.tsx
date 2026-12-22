@@ -4,6 +4,8 @@ import Link from "next/link"
 import { notFound } from "next/navigation"
 import { getService } from "@/content/services"
 import { GITHUB, getProject, projects } from "@/content/projects"
+import { Trail } from "@/components/ui/Trail"
+import { breadcrumbs, graph, pageMeta } from "@/lib/seo"
 
 type Params = { slug: string }
 
@@ -16,7 +18,7 @@ export function generateStaticParams(): Params[] {
 export async function generateMetadata({ params }: { params: Promise<Params> }): Promise<Metadata> {
   const project = getProject((await params).slug)
   if (!project) return {}
-  return { title: project.name, description: project.description, alternates: { canonical: `/work/${project.slug}` } }
+  return pageMeta({ title: `${project.name}: ${project.kind}`, description: `${project.description} See what BRILYX built, what it includes and how it works.`, path: `/work/${project.slug}` })
 }
 
 export default async function ProjectPage({ params }: { params: Promise<Params> }) {
@@ -26,12 +28,23 @@ export default async function ProjectPage({ params }: { params: Promise<Params> 
   const position = projects.findIndex((item) => item.slug === project.slug)
   const next = projects[(position + 1) % projects.length]
 
+  const jsonLd = graph(
+    breadcrumbs([
+      { name: "Work", path: "/work" },
+      { name: project.name, path: `/work/${project.slug}` },
+    ]),
+  )
+
   return (
     <>
+      <script type="application/ld+json">{jsonLd}</script>
       <section className="hero case">
         <div className="wrap center">
-          <p className="hero-name">{project.kind}</p>
-          <h1 className="t1">{project.name}</h1>
+          <Trail items={[{ label: "Work", href: "/work" }]} />
+          <h1>
+            <span className="t1">{project.name}</span>
+          </h1>
+          <p className="kicker kicker-below">{project.kind}</p>
           <p className="lede">{project.description}</p>
           <Image src={project.image.src} alt={project.image.alt} width={project.image.width} height={project.image.height} sizes="95vw" preload />
         </div>

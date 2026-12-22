@@ -1,18 +1,18 @@
-import type { Metadata } from "next"
 import { ContactForm } from "@/components/sections/ContactForm"
 import { PageHero } from "@/components/sections/PageHero"
 import { site } from "@/content/site"
+import { pageMeta } from "@/lib/seo"
 
-export const metadata: Metadata = {
-  title: "Contact",
-  description: "Start a project with BRILYX. Tell us what takes too long today or what you want to build.",
-  alternates: { canonical: "/contact" },
-}
+export const metadata = pageMeta({
+  title: "Contact Us About Your Project",
+  description: "Tell BRILYX what takes too long today or what you want to build. Send the short form, message us on WhatsApp or write an email. Pakistan and worldwide.",
+  path: "/contact",
+})
 
 export default function ContactPage() {
   return (
     <div className="contact">
-      <PageHero title="Let's talk." lead="A few sentences are enough. We'll reply with questions, an honest opinion and a next step." />
+      <PageHero kicker="Contact BRILYX" title="Let's talk." lead="A few sentences are enough. We'll reply with questions, an honest opinion and a next step." />
       <section className="sec sec-first" aria-label="Contact form">
         <div className="wrap narrow">
           <ContactForm />

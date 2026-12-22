@@ -81,7 +81,7 @@ export function Highlights() {
                 <h3 className="t3">{service.title}</h3>
                 <p>{service.tagline}</p>
                 <Link href={`/services/${slug}`} className="more">
-                  Learn more
+                  More about {service.title}
                 </Link>
               </div>
               <Demo name={service.demo} />

@@ -5,13 +5,13 @@ import { services } from "@/content/services"
 import { site } from "@/content/site"
 
 const GREETING = "Hello BRILYX, I'd like to discuss a project."
-const CTA_SIZE = [0.76, 0.66] as const
+const CLOSING_SCENES = ["close"] as const
 
 export function Footer() {
   return (
     <footer>
       <section className="cta dark" aria-labelledby="cta-title">
-        <Stage drop={0.5} size={CTA_SIZE} />
+        <Stage scenes={CLOSING_SCENES} />
         <div className="wrap center">
           <h2 id="cta-title" className="t1 silver" data-fade>
             What should run itself next?
@@ -42,7 +42,7 @@ export function Footer() {
           </nav>
           <nav aria-labelledby="foot-company">
             <h2 id="foot-company">BRILYX</h2>
-            {[...site.nav, { label: "Contact", href: "/contact" }].map((item) => (
+            {[...site.nav, { label: "Contact", href: "/contact" }, { label: "Software house in Rawalpindi and Islamabad", href: "/software-house-rawalpindi-islamabad" }].map((item) => (
               <Link key={item.href} href={item.href}>
                 {item.label}
               </Link>

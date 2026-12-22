@@ -1,7 +1,8 @@
 "use client"
 
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react"
-import { SERVICE_OPTIONS, contactSchema, serviceLabel, toFieldErrors, type ContactField } from "@/lib/contact-schema"
+import type { ContactField } from "@/lib/contact-schema"
+import { SERVICE_OPTIONS, serviceLabel } from "@/lib/service-options"
 import { site } from "@/content/site"
 
 type FieldErrors = Partial<Record<ContactField, string>>
@@ -27,11 +28,13 @@ export function ContactForm() {
     }
   }, [])
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     const form = event.currentTarget
     const values = Object.fromEntries(new FormData(form).entries())
 
+    // The checking code is large, so it is fetched only when someone sends the form.
+    const { contactSchema, toFieldErrors } = await import("@/lib/contact-schema")
     const parsed = contactSchema.safeParse(values)
     if (!parsed.success) {
       const fieldErrors = toFieldErrors(parsed.error)

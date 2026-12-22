@@ -11,7 +11,16 @@ export type StageObject = { group: THREE.Group; animate: (time: number) => void 
 
 const LOGO_UNITS = 533
 
+const extruded = new Map<string, THREE.BufferGeometry>()
+
+/** The logo appears twice (with its reflection) and in two sections, so its slow-to-build shape is kept. */
 function extrudePath(path: string): THREE.BufferGeometry {
+  const geometry = extruded.get(path) ?? buildExtrusion(path)
+  extruded.set(path, geometry)
+  return geometry
+}
+
+function buildExtrusion(path: string): THREE.BufferGeometry {
   const data = new SVGLoader().parse(`<svg xmlns="http://www.w3.org/2000/svg"><path fill-rule="evenodd" d="${path}"/></svg>`)
   const shapes = data.paths.flatMap((item) => item.toShapes())
   const geometry = new THREE.ExtrudeGeometry(shapes, { depth: 84, bevelEnabled: true, bevelThickness: 17, bevelSize: 13, bevelOffset: -9, bevelSegments: 6, curveSegments: 5 })
@@ -108,11 +117,6 @@ function createLinks(add: AddPiece): StageObject {
   }
 }
 
-/** `begin` is called before each object is built, so the caller knows which one its pieces belong to. */
-export function createObjects(add: AddPiece, begin: (key: ObjectKey) => void): Record<ObjectKey, StageObject> {
-  const build = (key: ObjectKey, create: (add: AddPiece) => StageObject) => {
-    begin(key)
-    return create(add)
-  }
-  return { logo: build("logo", createLogo), pages: build("pages", createPages), voice: build("voice", createVoice), links: build("links", createLinks) }
-}
+const BUILDERS: Record<ObjectKey, (add: AddPiece) => StageObject> = { logo: createLogo, pages: createPages, voice: createVoice, links: createLinks }
+
+export const createObject = (key: ObjectKey, add: AddPiece): StageObject => BUILDERS[key](add)

@@ -1,6 +1,6 @@
 export const RIPPLE_COUNT = 8
 
-/** A dark photo studio with soft lights. Everything metal on the site reflects this. */
+/** A dark photo studio with soft lights. It is drawn into a small panorama that everything metal reflects. */
 const STUDIO = /* glsl */ `
 uniform float uTime;
 float hash(vec3 p){ p=fract(p*.3183099+.1); p*=17.; return fract(p.x*p.y*p.z*(p.x+p.y+p.z)); }
@@ -25,8 +25,26 @@ float studio(vec3 d){
   c+=.26*smoothstep(.62,1.,bands)*smoothstep(-.8,.6,d.y);
   c*=1.-.55*smoothstep(.35,.62,bands)*(1.-smoothstep(.62,.8,bands))*step(d.y,.6);
   return c;
-}
-vec3 metal(vec3 d){ return studio(d)*vec3(.975,.985,1.); }`
+}`
+
+
+/** Values are stored divided by RANGE and square-rooted, so the dark tones keep their detail in 8 bits. */
+export const PANORAMA_FRAGMENT = /* glsl */ `
+precision highp float;
+varying vec2 vUv;
+${STUDIO}
+void main(){
+  float a=vUv.x*3.14159265, b=vUv.y*1.57079633;
+  float c=studio(vec3(sin(a)*cos(b),sin(b),cos(a)*cos(b)));
+  gl_FragColor=vec4(vec3(sqrt(clamp(c/4.,0.,1.))),1.);
+}`
+
+const REFLECT = /* glsl */ `
+uniform sampler2D uPanorama;
+vec3 metal(vec3 d){
+  float c=texture2D(uPanorama,vec2(atan(d.x,d.z)*.15915494+.5,asin(clamp(d.y,-1.,1.))*.31830989+.5)).r;
+  return c*c*4.*vec3(.975,.985,1.);
+}`
 
 export const FLOOR_VERTEX = /* glsl */ `
 varying vec2 vUv;
@@ -37,7 +55,9 @@ precision highp float;
 varying vec2 vUv;
 uniform vec3 uCamera; uniform vec2 uView; uniform float uPitch, uYaw, uFloor;
 uniform vec3 uRipples[${RIPPLE_COUNT}];
-${STUDIO}
+uniform float uTime; uniform bool uHasRipples; uniform sampler2D uSlope;
+${REFLECT}
+float grain(vec2 p){ return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453); }
 void main(){
   vec3 d=normalize(vec3(vUv*uView,-1.));
   float cp=cos(uPitch), sp=sin(uPitch), cy=cos(uYaw), sy=sin(uYaw);
@@ -47,11 +67,9 @@ void main(){
   if(d.y<0.&&uFloor>0.){
     float t=uCamera.y/max(-d.y,.001);
     vec2 p=uCamera.xz+d.xz*t;
-    vec3 q=vec3(p*vec2(.34,.42),uTime*.13);
-    float e=.05;
-    float h=noise(q)+.22*noise(q*2.3+4.);
-    vec2 n=vec2(noise(q+vec3(e,0.,0.))+.22*noise((q+vec3(e,0.,0.))*2.3+4.)-h, noise(q+vec3(0.,e,0.))+.22*noise((q+vec3(0.,e,0.))*2.3+4.)-h)/e*.24;
-    for(int i=0;i<${RIPPLE_COUNT};i++){
+    vec2 q=p*vec2(.34,.42)/16.;
+    vec2 n=(texture2D(uSlope,q+vec2(uTime*.0052,uTime*.003)).rg-.5)*.9+(texture2D(uSlope,q*2.3+vec2(.37-uTime*.004,.11+uTime*.006)).rg-.5)*.42;
+    if(uHasRipples) for(int i=0;i<${RIPPLE_COUNT};i++){
       float age=uTime-uRipples[i].z;
       if(age<0.||age>4.) continue;
       vec2 a=p-uRipples[i].xy; float l=length(a), k=l-age*.9;
@@ -63,7 +81,7 @@ void main(){
     c=metal(normalize(r))*.62*reach*uFloor;
     c*=smoothstep(-1.02,-.55,vUv.y);
   }
-  c+=(hash(vec3(gl_FragCoord.xy,fract(uTime)))-.5)*.012;
+  c+=(grain(gl_FragCoord.xy)-.5)*.012;
   gl_FragColor=vec4(max(c,0.),1.);
 }`
 
@@ -81,13 +99,13 @@ export const METAL_FRAGMENT = /* glsl */ `
 precision highp float;
 varying vec3 vWorld, vNormalW, vLocal;
 uniform float uMirror, uAlpha, uAccent;
-${STUDIO}
+uniform float uTime; uniform sampler2D uWobble;
+${REFLECT}
 void main(){
   if(uMirror<.5 ? vWorld.y<0. : vWorld.y>0.) discard;
   vec3 v=normalize(vWorld-cameraPosition);
   // The surface keeps moving slightly, like mercury holding a shape.
-  vec3 q=vWorld*1.9+vec3(0.,-uTime*.16,uTime*.09);
-  vec3 wobble=vec3(noise(q),noise(q+7.3),noise(q+15.1))-.5;
+  vec3 wobble=texture2D(uWobble,(vWorld.xy*1.9+vec2(vWorld.z*1.1+uTime*.09,vWorld.z*.7-uTime*.16))/16.).rgb-.5;
   vec3 n=normalize(vNormalW+wobble*.42);
   if(dot(n,v)>0.) n=reflect(n,v);
   vec3 c=metal(reflect(v,n));

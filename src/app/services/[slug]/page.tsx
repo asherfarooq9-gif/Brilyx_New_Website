@@ -3,9 +3,15 @@ import Link from "next/link"
 import { notFound } from "next/navigation"
 import { Demo } from "@/components/demos"
 import { MetalButton } from "@/components/ui/MetalButton"
+import { Questions } from "@/components/sections/Questions"
+import { Related } from "@/components/sections/Related"
+import { Trail } from "@/components/ui/Trail"
+import { guidesFor } from "@/content/guides"
 import { GITHUB, buildsFor } from "@/content/projects"
+import { serviceSeo } from "@/content/service-seo"
 import { getService, services } from "@/content/services"
 import { site } from "@/content/site"
+import { ORGANIZATION_ID, breadcrumbs, graph, pageMeta } from "@/lib/seo"
 
 type Params = { slug: string }
 
@@ -18,32 +24,34 @@ export function generateStaticParams(): Params[] {
 export async function generateMetadata({ params }: { params: Promise<Params> }): Promise<Metadata> {
   const service = getService((await params).slug)
   if (!service) return {}
-  return { title: service.title, description: service.summary, alternates: { canonical: `/services/${service.slug}` } }
+  const { title, description } = serviceSeo[service.slug]
+  return pageMeta({ title, description, path: `/services/${service.slug}` })
 }
 
 export default async function ServicePage({ params }: { params: Promise<Params> }) {
   const service = getService((await params).slug)
   if (!service) notFound()
 
-  const position = services.findIndex((item) => item.slug === service.slug)
-  const next = services[(position + 1) % services.length]
   const related = buildsFor(service.slug)
-  const jsonLd = JSON.stringify({
-    "@context": "https://schema.org",
-    "@type": "Service",
-    name: service.title,
-    description: service.summary,
-    provider: { "@type": "Organization", name: site.name, url: site.url },
-    url: `${site.url}/services/${service.slug}`,
-  })
+  const seo = serviceSeo[service.slug]
+  const path = `/services/${service.slug}`
+  const jsonLd = graph(
+    { "@type": "Service", name: seo.heading, serviceType: service.title, description: seo.description, provider: { "@id": ORGANIZATION_ID }, areaServed: ["Pakistan", "Worldwide"], url: `${site.url}${path}` },
+    breadcrumbs([
+      { name: "Services", path: "/services" },
+      { name: service.title, path },
+    ]),
+  )
 
   return (
     <>
       <script type="application/ld+json">{jsonLd}</script>
       <section className="hero hero-service dark">
         <div className="wrap center">
-          <p className="hero-name">{service.title}</p>
-          <h1 className="t1 silver">{service.tagline}</h1>
+          <Trail items={[{ label: "Services", href: "/services" }]} />
+          <h1>
+            <span className="kicker">{seo.heading}</span> <span className="t1 silver">{service.tagline}</span>
+          </h1>
           <p className="lede">{service.summary}</p>
           <div className="actions">
             <MetalButton href={`/contact?service=${service.slug}`}>Start a project</MetalButton>
@@ -123,12 +131,10 @@ export default async function ServicePage({ params }: { params: Promise<Params> 
             </div>
           ) : null}
         </div>
-        <div className="wrap next">
-          <Link href={`/services/${next.slug}`} className="more">
-            Next: {next.title}
-          </Link>
-        </div>
       </section>
+
+      <Questions title="Questions people ask." items={seo.faqs} isGrey />
+      <Related services={seo.related} guides={guidesFor(service.slug)} />
     </>
   )
 }

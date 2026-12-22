@@ -1,5 +1,6 @@
 import { Resend } from "resend"
-import { contactSchema, serviceLabel, toFieldErrors, type ContactInput } from "@/lib/contact-schema"
+import { contactSchema, toFieldErrors, type ContactInput } from "@/lib/contact-schema"
+import { serviceLabel } from "@/lib/service-options"
 import { GLOBAL_LIMIT, isRateLimited } from "@/lib/rate-limit"
 
 const MAX_BODY_CHARS = 12_000

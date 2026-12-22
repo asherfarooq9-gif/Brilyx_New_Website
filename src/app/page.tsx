@@ -1,4 +1,3 @@
-import type { Metadata } from "next"
 import { Bento } from "@/components/sections/Bento"
 import { Coverflow } from "@/components/sections/Coverflow"
 import { Faq } from "@/components/sections/Faq"
@@ -9,19 +8,23 @@ import { WorkCards } from "@/components/sections/WorkCards"
 import { Stage } from "@/components/stage/Stage"
 import { MetalButton } from "@/components/ui/MetalButton"
 import { builds } from "@/content/projects"
+import { site } from "@/content/site"
+import { pageMeta } from "@/lib/seo"
 
-export const metadata: Metadata = { alternates: { canonical: "/" } }
+export const metadata = pageMeta({ title: "AI Automation Agency & AI Agent Development | BRILYX", description: site.description, path: "/" })
 
-const HERO_SIZE = [0.8, 0.64] as const
+const HERO_SCENES = ["hero"] as const
 
 export default function HomePage() {
   return (
     <>
       <section className="opening dark">
-        <Stage drop={0.5} size={HERO_SIZE} />
+        <Stage scenes={HERO_SCENES} isFirstScreen />
         <div className="wrap center">
-          <h1 className="t0 silver">Work that runs itself.</h1>
-          <p className="lede">BRILYX builds AI agents, automation, websites and apps around the way your company works.</p>
+          <h1>
+            <span className="kicker">AI agents, automation and software</span> <span className="t0 silver">Work that runs itself.</span>
+          </h1>
+          <p className="lede">An AI automation agency and software house that builds around the way your company works.</p>
           <div className="actions">
             <MetalButton href="/contact">Start a project</MetalButton>
             <a href="#agents" className="more">

@@ -1,18 +1,18 @@
-import type { Metadata } from "next"
 import { PageHero } from "@/components/sections/PageHero"
 import { WorkCards } from "@/components/sections/WorkCards"
 import { GITHUB, builds } from "@/content/projects"
+import { pageMeta } from "@/lib/seo"
 
-export const metadata: Metadata = {
-  title: "Work",
-  description: "Websites and apps by BRILYX, plus open-source reference builds for RAG, support, voice, document and forecasting systems.",
-  alternates: { canonical: "/work" },
-}
+export const metadata = pageMeta({
+  title: "Our Work: Websites, Apps & AI Builds",
+  description: "Websites and apps made by BRILYX, plus 20 open-source AI builds you can read: RAG, support agents, voice booking, invoice reading and forecasting.",
+  path: "/work",
+})
 
 export default function WorkPage() {
   return (
     <>
-      <PageHero title="Made by BRILYX." lead="Websites and apps first. Then the AI systems you can open up and read." />
+      <PageHero kicker="Websites, apps and AI builds" title="Made by BRILYX." lead="Websites and apps first. Then the AI systems you can open up and read." />
       <section className="sec sec-first" aria-label="Websites and apps">
         <WorkCards />
       </section>

@@ -33,6 +33,13 @@ export function DocumentsDemo() {
           </p>
           <p>12 November 2026</p>
           <table>
+            <thead className="sr-only">
+              <tr>
+                <th scope="col">Item</th>
+                <th scope="col">Quantity and price</th>
+                <th scope="col">Amount</th>
+              </tr>
+            </thead>
             <tbody>
               {ITEMS.map((item) => (
                 <tr key={item.name}>
