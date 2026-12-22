@@ -42,10 +42,10 @@ export function SupportDemo() {
           <>
             <p>Refund Rs 6,400 to Sana? The agent is waiting for you.</p>
             <div>
-              <button type="button" className="btn btn-small" onClick={() => setDecision("approved")}>
+              <button type="button" className="pill pill-small" onClick={() => setDecision("approved")}>
                 Approve refund
               </button>
-              <button type="button" className="btn btn-line btn-small" onClick={() => setDecision("declined")}>
+              <button type="button" className="pill pill-small pill-quiet" onClick={() => setDecision("declined")}>
                 Decline
               </button>
             </div>

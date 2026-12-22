@@ -2,8 +2,8 @@ import type { Metadata } from "next"
 import Image from "next/image"
 import Link from "next/link"
 import { notFound } from "next/navigation"
-import { GITHUB, getProject, projects } from "@/content/projects"
 import { getService } from "@/content/services"
+import { GITHUB, getProject, projects } from "@/content/projects"
 
 type Params = { slug: string }
 
@@ -28,26 +28,18 @@ export default async function ProjectPage({ params }: { params: Promise<Params> 
 
   return (
     <>
-      <section className="hero case" data-hour="20.4 21" data-look="horizon">
-        <div className="wrap">
-          <Link href="/work" className="back">
-            All work
-          </Link>
-          <h1 className="t1" data-lines>
-            {project.name}
-          </h1>
+      <section className="hero case">
+        <div className="wrap center">
+          <p className="hero-name">{project.kind}</p>
+          <h1 className="t1">{project.name}</h1>
           <p className="lede">{project.description}</p>
           <Image src={project.image.src} alt={project.image.alt} width={project.image.width} height={project.image.height} sizes="95vw" preload />
         </div>
       </section>
-      <section className="sec" data-hour="23 24" aria-label="About this project">
+      <section className="sec sec-first" aria-label="About this project">
         <div className="wrap split">
           <p className="big">{project.detail}</p>
-          <dl className="caps">
-            <div>
-              <dt>Type</dt>
-              <dd>{project.kind}</dd>
-            </div>
+          <dl className="facts">
             <div>
               <dt>Includes</dt>
               <dd>{project.parts.join(", ")}</dd>
@@ -72,14 +64,12 @@ export default async function ProjectPage({ params }: { params: Promise<Params> 
             ) : null}
           </dl>
         </div>
+        <div className="wrap next">
+          <Link href={`/work/${next.slug}`} className="more">
+            Next: {next.name}
+          </Link>
+        </div>
       </section>
-      <Link href={`/work/${next.slug}`} className="next" data-hour="26">
-        <span className="wrap">
-          <span>Next project</span>
-          <strong className="t2">{next.name}</strong>
-          <i className="tri" aria-hidden />
-        </span>
-      </Link>
     </>
   )
 }

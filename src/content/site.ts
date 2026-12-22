@@ -14,7 +14,7 @@ function resolveSiteUrl(): string {
 export const site = {
   name: "BRILYX",
   url: resolveSiteUrl(),
-  tagline: "Software that reads, answers and acts.",
+  tagline: "Work that runs itself.",
   description:
     "BRILYX builds custom AI agents, automation, websites and apps for companies. Knowledge agents, support agents, voice agents and document AI, built around how you work.",
   email: "brilyx.0@gmail.com",

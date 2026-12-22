@@ -2,15 +2,12 @@ import type { Metadata } from "next"
 import Link from "next/link"
 import { notFound } from "next/navigation"
 import { Demo } from "@/components/demos"
-import { BuildList } from "@/components/sections/BuildList"
-import { buildsFor } from "@/content/projects"
+import { MetalButton } from "@/components/ui/MetalButton"
+import { GITHUB, buildsFor } from "@/content/projects"
 import { getService, services } from "@/content/services"
 import { site } from "@/content/site"
 
 type Params = { slug: string }
-
-/** Each service opens at its own time of day. */
-const HOURS = ["8", "9.5", "12", "10.5", "13.5", "23", "20.4", "16.4", "19.6", "24.5", "11", "7.6"] as const
 
 export const dynamicParams = false
 
@@ -43,34 +40,34 @@ export default async function ServicePage({ params }: { params: Promise<Params> 
   return (
     <>
       <script type="application/ld+json">{jsonLd}</script>
-      <section className="hero hero-service" data-hour={HOURS[position]} data-look="horizon">
-        <div className="wrap">
-          <div>
-            <Link href="/services" className="back">
+      <section className="hero hero-service dark">
+        <div className="wrap center">
+          <p className="hero-name">{service.title}</p>
+          <h1 className="t1 silver">{service.tagline}</h1>
+          <p className="lede">{service.summary}</p>
+          <div className="actions">
+            <MetalButton href={`/contact?service=${service.slug}`}>Start a project</MetalButton>
+            <Link href="/services" className="more">
               All services
             </Link>
-            <h1 className="t2">{service.title}</h1>
-            <p className="lede">{service.tagline}</p>
-            <p>{service.summary}</p>
-            <div className="actions">
-              <Link href={`/contact?service=${service.slug}`} className="btn">
-                Start a project
-              </Link>
-            </div>
           </div>
-          <Demo name={service.demo} />
+          <div className="hero-demo">
+            <Demo name={service.demo} />
+          </div>
         </div>
       </section>
 
-      <section className="sec" data-hour="11 12" aria-labelledby="how-title">
+      <section className="sec" aria-labelledby="how-title">
+        <div className="wrap narrow">
+          <h2 id="how-title" className="t2" data-fade>
+            How it works.
+          </h2>
+          <p className="big" data-fade>
+            {service.detail}
+          </p>
+        </div>
         <div className="wrap">
-          <div className="split">
-            <h2 id="how-title" className="t2" data-lines>
-              How it works
-            </h2>
-            <p className="big">{service.detail}</p>
-          </div>
-          <ol className="pipe" data-track>
+          <ol className="pipe" data-fade>
             {service.pipeline.map((step) => (
               <li key={step}>{step}</li>
             ))}
@@ -78,23 +75,17 @@ export default async function ServicePage({ params }: { params: Promise<Params> 
         </div>
       </section>
 
-      <section className="sec" data-hour="13 15" aria-labelledby="caps-title">
-        <div className="wrap split">
-          <div className="fit">
-            <h2 id="caps-title" className="t2" data-lines>
-              What you get
+      <section className="sec grey" aria-labelledby="caps-title">
+        <div className="wrap">
+          <div className="sec-head">
+            <h2 id="caps-title" className="t2" data-fade>
+              What you get.
             </h2>
-            <h3>A good fit when</h3>
-            <ul>
-              {service.fit.map((item) => (
-                <li key={item}>{item}</li>
-              ))}
-            </ul>
           </div>
-          <dl className="caps" data-cascade>
+          <dl className="caps">
             {service.capabilities.map((item) => (
-              <div key={item.title}>
-                <dt>{item.title}</dt>
+              <div key={item.title} data-fade>
+                <dt className="t4">{item.title}</dt>
                 <dd>{item.description}</dd>
               </div>
             ))}
@@ -102,27 +93,42 @@ export default async function ServicePage({ params }: { params: Promise<Params> 
         </div>
       </section>
 
-      {related.length > 0 ? (
-        <section className="sec" data-hour="23 24.5" aria-labelledby="ref-title">
-          <div className="wrap">
-            <div className="sec-head">
-              <h2 id="ref-title" className="t2" data-lines>
-                See one we made earlier
-              </h2>
-              <p>Open-source reference builds on sample data. Yours is designed around your business.</p>
-            </div>
-            <BuildList items={related} />
+      <section className="sec" aria-labelledby="fit-title">
+        <div className="wrap split">
+          <div>
+            <h2 id="fit-title" className="t3" data-fade>
+              A good fit when
+            </h2>
+            <ul className="ticks" data-fade>
+              {service.fit.map((item) => (
+                <li key={item}>{item}</li>
+              ))}
+            </ul>
           </div>
-        </section>
-      ) : null}
-
-      <Link href={`/services/${next.slug}`} className="next" data-hour="26.5">
-        <span className="wrap">
-          <span>Next service</span>
-          <strong className="t2">{next.title}</strong>
-          <i className="tri" aria-hidden />
-        </span>
-      </Link>
+          {related.length > 0 ? (
+            <div>
+              <h2 className="t3" data-fade>
+                Open-source examples
+              </h2>
+              <ul className="repos" data-fade>
+                {related.map((build) => (
+                  <li key={build.repo}>
+                    <a href={`${GITHUB}/${build.repo}`} target="_blank" rel="noopener noreferrer">
+                      <strong>{build.name}</strong>
+                      <span>{build.summary} Runs on sample data.</span>
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ) : null}
+        </div>
+        <div className="wrap next">
+          <Link href={`/services/${next.slug}`} className="more">
+            Next: {next.title}
+          </Link>
+        </div>
+      </section>
     </>
   )
 }

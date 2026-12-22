@@ -1,51 +1,78 @@
 "use client"
 
-import { useRef } from "react"
+import { useEffect, useRef } from "react"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
-import { Dial } from "@/components/layout/Dial"
-import { Sound } from "@/components/layout/Sound"
 import { Logo } from "@/components/ui/Logo"
 import { site } from "@/content/site"
+
+const LINKS = [...site.nav, { label: "Contact", href: "/contact" }]
 
 export function Header() {
   const pathname = usePathname()
   const menuRef = useRef<HTMLDialogElement>(null)
+  const navRef = useRef<HTMLElement>(null)
   const closeMenu = () => menuRef.current?.close()
   const isCurrent = (href: string) => (pathname === href || pathname.startsWith(`${href}/`) ? "page" : undefined)
 
+  // A small light slides under the current link, or the one being pointed at.
+  useEffect(() => {
+    const nav = navRef.current
+    if (!nav) return
+    const moveTo = (link: HTMLElement | null) => {
+      nav.style.setProperty("--light", link ? "1" : "0")
+      if (!link) return
+      nav.style.setProperty("--x", `${link.offsetLeft + link.offsetWidth / 2}px`)
+    }
+    const rest = () => moveTo(nav.querySelector<HTMLElement>("[aria-current]"))
+    const onOver = (event: Event) => {
+      const link = event.target instanceof Element ? event.target.closest<HTMLElement>("a") : null
+      if (link) moveTo(link)
+    }
+    rest()
+    nav.addEventListener("pointerover", onOver)
+    nav.addEventListener("focusin", onOver)
+    nav.addEventListener("pointerleave", rest)
+    nav.addEventListener("focusout", rest)
+    return () => {
+      nav.removeEventListener("pointerover", onOver)
+      nav.removeEventListener("focusin", onOver)
+      nav.removeEventListener("pointerleave", rest)
+      nav.removeEventListener("focusout", rest)
+    }
+  }, [pathname])
+
   return (
     <header className="head">
-      <div className="wrap head-row">
+      <div className="head-row">
         <Link href="/" aria-label="BRILYX home">
           <Logo />
         </Link>
-        <Dial />
-        <nav aria-label="Main" className="head-nav">
-          <Sound />
-          {site.nav.map((item) => (
+        <nav ref={navRef} aria-label="Main" className="head-nav">
+          {LINKS.map((item) => (
             <Link key={item.href} href={item.href} aria-current={isCurrent(item.href)}>
               {item.label}
             </Link>
           ))}
-          <Link href="/contact" className="btn btn-small">
-            Start a project
-          </Link>
         </nav>
-        <button type="button" className="head-menu" aria-haspopup="dialog" onClick={() => menuRef.current?.showModal()}>
-          Menu
+        <Link href="/contact" className="pill pill-small">
+          Start a project
+        </Link>
+        <button type="button" className="head-menu" aria-haspopup="dialog" aria-label="Open menu" onClick={() => menuRef.current?.showModal()}>
+          <i aria-hidden />
+          <i aria-hidden />
         </button>
       </div>
 
-      <dialog ref={menuRef} className="menu" aria-label="Menu" data-lenis-prevent>
-        <div className="menu-top">
+      <dialog ref={menuRef} className="menu" aria-label="Menu">
+        <div className="head-row">
           <Logo />
-          <button type="button" onClick={closeMenu}>
+          <button type="button" className="menu-close" onClick={closeMenu}>
             Close
           </button>
         </div>
         <nav aria-label="Mobile">
-          {[...site.nav, { label: "Contact", href: "/contact" }].map((item) => (
+          {LINKS.map((item) => (
             <Link key={item.href} href={item.href} onClick={closeMenu} aria-current={isCurrent(item.href)}>
               {item.label}
             </Link>

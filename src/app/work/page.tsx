@@ -1,8 +1,7 @@
 import type { Metadata } from "next"
-import { BuildList } from "@/components/sections/BuildList"
 import { PageHero } from "@/components/sections/PageHero"
-import { WorkGallery } from "@/components/sections/WorkGallery"
-import { builds } from "@/content/projects"
+import { WorkCards } from "@/components/sections/WorkCards"
+import { GITHUB, builds } from "@/content/projects"
 
 export const metadata: Metadata = {
   title: "Work",
@@ -13,21 +12,28 @@ export const metadata: Metadata = {
 export default function WorkPage() {
   return (
     <>
-      <PageHero hours="18.4 19"
-        object="logo"
-        wide={["Things we", "have built."]} narrow={["Things", "we have", "built."]} lead="Websites and apps first, then the AI systems you can open up and read." />
-      <section className="sec-work" data-hour="20 21.4" data-look="horizon" aria-label="Websites and apps">
-        <WorkGallery />
+      <PageHero title="Made by BRILYX." lead="Websites and apps first. Then the AI systems you can open up and read." />
+      <section className="sec sec-first" aria-label="Websites and apps">
+        <WorkCards />
       </section>
-      <section id="builds" className="sec" data-hour="23 26" aria-labelledby="builds-title">
+      <section id="builds" className="sec dark" aria-labelledby="builds-title">
         <div className="wrap">
           <div className="sec-head">
-            <h2 id="builds-title" className="t2" data-lines>
-              AI reference builds
+            <h2 id="builds-title" className="t2 silver" data-fade>
+              Open-source builds.
             </h2>
-            <p>Open-source and running on sample data. They are not client deployments. They show how we design, test and document.</p>
+            <p data-fade>These run on sample data and are not client deployments. They show how we design, test and document.</p>
           </div>
-          <BuildList items={builds} />
+          <ul className="plates">
+            {builds.map((build) => (
+              <li key={build.repo} data-fade>
+                <a href={`${GITHUB}/${build.repo}`} target="_blank" rel="noopener noreferrer">
+                  <strong className="t4">{build.name}</strong>
+                  <span>{build.summary}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
         </div>
       </section>
     </>

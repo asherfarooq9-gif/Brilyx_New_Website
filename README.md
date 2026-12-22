@@ -2,9 +2,9 @@
 
 Marketing site for BRILYX: AI agents, automation, websites and apps.
 
-**Idea:** the page is one day at a company with BRILYX inside it. Scrolling moves the clock from 05:40 to the next dawn. The sky, water and light follow the time, and a glass object rises for each part of the story.
+**Idea:** quiet pages, one material. Everything is black, white and silver, and the BRILYX mark floats as liquid chrome. Motion is a soft fade, never a trick with letters.
 
-**Stack:** Next.js 16 (App Router) · React 19 · TypeScript · CSS · three.js with custom shaders · GSAP (ScrollTrigger, SplitText) · Lenis · Zod · Resend · Vitest.
+**Stack:** Next.js 16 (App Router) · React 19 · TypeScript · CSS · three.js with custom shaders · Zod · Resend · Vitest.
 
 ## Run it
 
@@ -24,25 +24,25 @@ Requires Node 20.19+ (developed on Node 24).
 
 ```
 src/content/              services.ts, projects.ts, approach.ts, site.ts  <- edit copy and data here
-src/app/                  routes, globals.css, home.css, demos.css
-src/components/world/     the sky: hours.ts (light at each time), shaders.ts, objects.ts (glass), world.ts (renderer), World.tsx (scroll)
+src/app/                  routes, globals.css, sections.css, demos.css
+src/components/stage/     the chrome objects: shaders.ts (studio light, metal, mercury floor), objects.ts, engine.ts, Stage.tsx
 src/components/demos/     one interactive demo per service
-src/components/sections/  page sections
-src/components/motion/    PageMotion (scroll motion), SmoothScroll
-src/fonts/                Imbue and Instrument Sans (SIL Open Font License)
+src/components/sections/  Highlights (demo reel), Metal (pinned scene), Bento, WorkCards, Coverflow and the rest
+src/components/motion/    Reveal (the fade)
+src/fonts/                Inter (SIL Open Font License)
 ```
 
 **Add a service:** add a record to `services.ts` and point `demo` at a component in `components/demos/index.tsx`. The page, menu, footer, sitemap and contact form update themselves.
 
 **Add a project:** add a record to `projects.ts` with an image in `public/images/projects/`.
 
-## The sky
+## Motion and metal
 
-Give a section `data-hour="from to"` (5.6 is dawn, 24 is midnight, 29.6 is the next dawn). Add `data-look="horizon"` to show the water, and `data-object="logo | pages | voice | links"` to raise a glass object. `World.tsx` reads these and blends between sections. Text switches between dark and light with the time.
+Add `data-fade` to an element and it comes softly into focus the first time it is seen. Without JavaScript, or with `prefers-reduced-motion`, everything is simply visible.
 
-Headlines made with `SkyTitle` are drawn by the scene as letters standing in the water (`title.ts`); the real heading stays in the page. `effects.ts` holds the flying letters, bubbles, lanterns, sailing boat and pointer sparks. The sun in the header is a slider for the whole page, and Sound is generated in the browser.
+`<Stage object="logo | pages | voice | links" />` draws a chrome object. It loads after the page is readable, runs only while on screen and lowers its own resolution on slow devices. Without WebGL it shows the flat logo. Drag to spin the object; move over the floor to make ripples.
 
-The 3D code loads after the page is readable and lowers its own resolution on slow devices. Without WebGL the page shows a plain gradient for each hour. With `prefers-reduced-motion` nothing moves by itself.
+On Apple devices the text uses the system font. Everywhere else it uses Inter.
 
 ## Content rules
 

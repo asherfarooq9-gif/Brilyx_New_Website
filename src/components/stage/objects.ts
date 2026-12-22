@@ -3,20 +3,17 @@ import { SVGLoader } from "three/examples/jsm/loaders/SVGLoader.js"
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js"
 import { mergeVertices, toCreasedNormals } from "three/examples/jsm/utils/BufferGeometryUtils.js"
 import { mark } from "@/components/ui/logo-paths"
-import { OBJECT_KEYS, type ObjectKey } from "./object-keys"
+import type { ObjectKey } from "./object-keys"
 
-export const OBJECT_NAMES = OBJECT_KEYS
-export type ObjectName = ObjectKey
-
-/** A glass piece: geometry plus whether it is the warm, amber part of the object. */
-type AddPiece = (parent: THREE.Object3D, geometry: THREE.BufferGeometry, isWarm?: boolean) => THREE.Object3D
-export type WorldObject = { group: THREE.Group; animate: (time: number) => void }
+/** Adds one piece of metal. Accent pieces are the brighter ones. */
+type AddPiece = (parent: THREE.Object3D, geometry: THREE.BufferGeometry, isAccent?: boolean) => THREE.Object3D
+export type StageObject = { group: THREE.Group; animate: (time: number) => void }
 
 const LOGO_UNITS = 533
 
 function extrudePath(path: string): THREE.BufferGeometry {
   const data = new SVGLoader().parse(`<svg xmlns="http://www.w3.org/2000/svg"><path fill-rule="evenodd" d="${path}"/></svg>`)
-  const shapes = data.paths.flatMap((item) => SVGLoader.createShapes(item))
+  const shapes = data.paths.flatMap((item) => item.toShapes())
   const geometry = new THREE.ExtrudeGeometry(shapes, { depth: 84, bevelEnabled: true, bevelThickness: 17, bevelSize: 13, bevelOffset: -9, bevelSegments: 6, curveSegments: 5 })
   geometry.translate(-469 / 2, -LOGO_UNITS / 2, -42)
   const scale = 2.05 / LOGO_UNITS
@@ -27,7 +24,7 @@ function extrudePath(path: string): THREE.BufferGeometry {
   return toCreasedNormals(mergeVertices(geometry, 0.004), 0.75)
 }
 
-function createLogo(add: AddPiece): WorldObject {
+function createLogo(add: AddPiece): StageObject {
   const group = new THREE.Group()
   add(group, extrudePath(mark.body))
   const wedge = add(group, extrudePath(mark.accent), true)
@@ -39,17 +36,17 @@ function createLogo(add: AddPiece): WorldObject {
   }
 }
 
-function createPages(add: AddPiece): WorldObject {
+function createPages(add: AddPiece): StageObject {
   const group = new THREE.Group()
   const COUNT = 5
-  const sheet = new RoundedBoxGeometry(1.2, 1.62, 0.05, 5, 0.025)
+  const sheet = new RoundedBoxGeometry(1.2, 1.62, 0.07, 6, 0.034)
   const pages = Array.from({ length: COUNT }, (_, page) => {
     const holder = new THREE.Group()
     add(holder, sheet)
     for (let line = 0; line < 6; line += 1) {
-      const isWarm = page === 0 && line === 2
+      const isAccent = page === 0 && line === 2
       const width = line === 5 ? 0.45 : 0.86 - (line % 2) * 0.12
-      const strip = add(holder, new RoundedBoxGeometry(width, 0.075, 0.05, 3, 0.02), isWarm)
+      const strip = add(holder, new RoundedBoxGeometry(width, 0.075, 0.05, 3, 0.02), isAccent)
       strip.position.set((width - 0.86) / 2, 0.52 - line * 0.2, 0.04)
     }
     group.add(holder)
@@ -67,7 +64,7 @@ function createPages(add: AddPiece): WorldObject {
   }
 }
 
-function createVoice(add: AddPiece): WorldObject {
+function createVoice(add: AddPiece): StageObject {
   const group = new THREE.Group()
   const COUNT = 13
   const RADIUS = 0.078
@@ -89,7 +86,7 @@ function createVoice(add: AddPiece): WorldObject {
   }
 }
 
-function createLinks(add: AddPiece): WorldObject {
+function createLinks(add: AddPiece): StageObject {
   const group = new THREE.Group()
   const rings = [0.98, 0.76, 0.54].map((radius) => add(group, new THREE.TorusGeometry(radius, 0.085, 28, 110)))
   const RADII = [0.98, 0.76, 0.54]
@@ -111,6 +108,11 @@ function createLinks(add: AddPiece): WorldObject {
   }
 }
 
-export function createObjects(add: AddPiece): Record<ObjectName, WorldObject> {
-  return { logo: createLogo(add), pages: createPages(add), voice: createVoice(add), links: createLinks(add) }
+/** `begin` is called before each object is built, so the caller knows which one its pieces belong to. */
+export function createObjects(add: AddPiece, begin: (key: ObjectKey) => void): Record<ObjectKey, StageObject> {
+  const build = (key: ObjectKey, create: (add: AddPiece) => StageObject) => {
+    begin(key)
+    return create(add)
+  }
+  return { logo: build("logo", createLogo), pages: build("pages", createPages), voice: build("voice", createVoice), links: build("links", createLinks) }
 }
