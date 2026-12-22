@@ -9,6 +9,9 @@ import { site } from "@/content/site"
 
 type Params = { slug: string }
 
+/** Each service opens at its own time of day. */
+const HOURS = ["8", "9.5", "12", "10.5", "13.5", "23", "20.4", "16.4", "19.6", "24.5", "11", "7.6"] as const
+
 export const dynamicParams = false
 
 export function generateStaticParams(): Params[] {
@@ -40,17 +43,17 @@ export default async function ServicePage({ params }: { params: Promise<Params> 
   return (
     <>
       <script type="application/ld+json">{jsonLd}</script>
-      <section className="hero hero-service" data-over="blue">
+      <section className="hero hero-service" data-hour={HOURS[position]} data-look="horizon">
         <div className="wrap">
           <div>
             <Link href="/services" className="back">
               All services
             </Link>
-            <h1 className="d2">{service.title}</h1>
+            <h1 className="t2">{service.title}</h1>
             <p className="lede">{service.tagline}</p>
             <p>{service.summary}</p>
             <div className="actions">
-              <Link href={`/contact?service=${service.slug}`} className="btn btn-signal">
+              <Link href={`/contact?service=${service.slug}`} className="btn">
                 Start a project
               </Link>
             </div>
@@ -59,10 +62,10 @@ export default async function ServicePage({ params }: { params: Promise<Params> 
         </div>
       </section>
 
-      <section className="sec" aria-labelledby="how-title">
+      <section className="sec" data-hour="11 12" aria-labelledby="how-title">
         <div className="wrap">
           <div className="split">
-            <h2 id="how-title" className="d2" data-lines>
+            <h2 id="how-title" className="t2" data-lines>
               How it works
             </h2>
             <p className="big">{service.detail}</p>
@@ -75,10 +78,10 @@ export default async function ServicePage({ params }: { params: Promise<Params> 
         </div>
       </section>
 
-      <section className="sec sec-mist" aria-labelledby="caps-title">
+      <section className="sec" data-hour="13 15" aria-labelledby="caps-title">
         <div className="wrap split">
           <div className="fit">
-            <h2 id="caps-title" className="d2" data-lines>
+            <h2 id="caps-title" className="t2" data-lines>
               What you get
             </h2>
             <h3>A good fit when</h3>
@@ -100,10 +103,10 @@ export default async function ServicePage({ params }: { params: Promise<Params> 
       </section>
 
       {related.length > 0 ? (
-        <section className="sec sec-navy" data-over="navy" aria-labelledby="ref-title">
+        <section className="sec" data-hour="23 24.5" aria-labelledby="ref-title">
           <div className="wrap">
             <div className="sec-head">
-              <h2 id="ref-title" className="d2" data-lines>
+              <h2 id="ref-title" className="t2" data-lines>
                 See one we made earlier
               </h2>
               <p>Open-source reference builds on sample data. Yours is designed around your business.</p>
@@ -113,10 +116,10 @@ export default async function ServicePage({ params }: { params: Promise<Params> 
         </section>
       ) : null}
 
-      <Link href={`/services/${next.slug}`} className="next">
+      <Link href={`/services/${next.slug}`} className="next" data-hour="26.5">
         <span className="wrap">
           <span>Next service</span>
-          <strong className="d2">{next.title}</strong>
+          <strong className="t2">{next.title}</strong>
           <i className="tri" aria-hidden />
         </span>
       </Link>

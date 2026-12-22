@@ -3,12 +3,12 @@ import { PageHero } from "@/components/sections/PageHero"
 
 export default function NotFound() {
   return (
-    <PageHero title="We couldn't find that page" lead="It may have moved when we rebuilt the site.">
+    <PageHero hours="25" title="We couldn't find that page" lead="It may have moved when we rebuilt the site.">
       <div className="actions">
-        <Link href="/" className="btn btn-signal">
+        <Link href="/" className="btn">
           Go to the homepage
         </Link>
-        <Link href="/services" className="btn btn-ghost">
+        <Link href="/services" className="btn btn-quiet">
           See services
         </Link>
       </div>

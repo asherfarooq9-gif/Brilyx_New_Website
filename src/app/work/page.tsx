@@ -1,7 +1,7 @@
 import type { Metadata } from "next"
 import { BuildList } from "@/components/sections/BuildList"
 import { PageHero } from "@/components/sections/PageHero"
-import { WorkStack } from "@/components/sections/WorkStack"
+import { WorkGallery } from "@/components/sections/WorkGallery"
 import { builds } from "@/content/projects"
 
 export const metadata: Metadata = {
@@ -13,16 +13,16 @@ export const metadata: Metadata = {
 export default function WorkPage() {
   return (
     <>
-      <PageHero title="Things we've built" lead="Websites and apps first, then the AI systems you can open up and read." />
-      <section className="sec sec-tight" aria-label="Websites and apps">
-        <div className="wrap">
-          <WorkStack />
-        </div>
+      <PageHero hours="18.4 19"
+        object="logo"
+        title="Things we've built" lead="Websites and apps first, then the AI systems you can open up and read." />
+      <section className="sec-work" data-hour="20 21.4" data-look="horizon" aria-label="Websites and apps">
+        <WorkGallery />
       </section>
-      <section id="builds" className="sec sec-navy" data-over="navy" aria-labelledby="builds-title">
+      <section id="builds" className="sec" data-hour="23 26" aria-labelledby="builds-title">
         <div className="wrap">
           <div className="sec-head">
-            <h2 id="builds-title" className="d2" data-lines>
+            <h2 id="builds-title" className="t2" data-lines>
               AI reference builds
             </h2>
             <p>Open-source and running on sample data. They are not client deployments. They show how we design, test and document.</p>

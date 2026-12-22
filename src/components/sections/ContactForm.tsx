@@ -95,7 +95,7 @@ export function ContactForm() {
 
       <button
         type="submit"
-        className="btn btn-signal"
+        className="btn"
       >
         Continue to WhatsApp
       </button>

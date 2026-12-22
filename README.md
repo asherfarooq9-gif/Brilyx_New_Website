@@ -2,7 +2,9 @@
 
 Marketing site for BRILYX: AI agents, automation, websites and apps.
 
-**Stack:** Next.js 16 (App Router) · React 19 · TypeScript · CSS · GSAP (ScrollTrigger, SplitText) · Lenis · Zod · Resend · Vitest. The hero is hand-written WebGL2, with no 3D library.
+**Idea:** the page is one day at a company with BRILYX inside it. Scrolling moves the clock from 05:40 to the next dawn. The sky, water and light follow the time, and a glass object rises for each part of the story.
+
+**Stack:** Next.js 16 (App Router) · React 19 · TypeScript · CSS · three.js with custom shaders · GSAP (ScrollTrigger, SplitText) · Lenis · Zod · Resend · Vitest.
 
 ## Run it
 
@@ -22,21 +24,23 @@ Requires Node 20.19+ (developed on Node 24).
 
 ```
 src/content/              services.ts, projects.ts, approach.ts, site.ts  <- edit copy and data here
-src/app/                  routes, globals.css, story.css, demos.css
-src/components/story/     scroll-driven hero: shapes.ts (point targets), renderer.ts (WebGL), Story.tsx
+src/app/                  routes, globals.css, home.css, demos.css
+src/components/world/     the sky: hours.ts (light at each time), shaders.ts, objects.ts (glass), world.ts (renderer), World.tsx (scroll)
 src/components/demos/     one interactive demo per service
 src/components/sections/  page sections
-src/components/motion/    PageMotion (scroll motion), SmoothScroll, Curtain (page change)
-src/fonts/                Mona Sans (SIL Open Font License)
+src/components/motion/    PageMotion (scroll motion), SmoothScroll
+src/fonts/                Funnel Display and Funnel Sans (SIL Open Font License)
 ```
 
 **Add a service:** add a record to `services.ts` and point `demo` at a component in `components/demos/index.tsx`. The page, menu, footer, sitemap and contact form update themselves.
 
 **Add a project:** add a record to `projects.ts` with an image in `public/images/projects/`.
 
-## Motion
+## The sky
 
-Sections opt in with `data-lines` (headings), `data-rise`, `data-track` (process line) and `data-card` (stacked work). With `prefers-reduced-motion`, the hero becomes a normal page, demos jump to their final state and nothing scrolls by itself. Without WebGL2 the hero shows the flat logo.
+Give a section `data-hour="from to"` (5.6 is dawn, 24 is midnight, 29.6 is the next dawn). Add `data-look="horizon"` to show the water, and `data-object="logo | pages | voice | links"` to raise a glass object. `World.tsx` reads these and blends between sections. Text switches between dark and light with the time.
+
+The 3D code loads after the page is readable and lowers its own resolution on slow devices. Without WebGL the page shows a plain gradient for each hour. With `prefers-reduced-motion` nothing moves by itself.
 
 ## Content rules
 

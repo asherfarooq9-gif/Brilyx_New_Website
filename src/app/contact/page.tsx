@@ -10,10 +10,10 @@ export const metadata: Metadata = {
 
 export default function ContactPage() {
   return (
-    <section className="hero contact" data-over="blue">
+    <section className="hero contact" data-hour="5.667" data-look="horizon">
       <div className="wrap">
         <div>
-          <h1 className="d1" data-lines>
+          <h1 className="t1" data-lines>
             Tell us what you need
           </h1>
           <p className="lede">A few sentences are enough. We&rsquo;ll reply with questions, an honest opinion and a next step.</p>

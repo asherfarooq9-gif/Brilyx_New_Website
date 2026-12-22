@@ -29,11 +29,11 @@ export function AgentLab() {
 
   if (!service) return null
   return (
-    <section id="agents" className="sec sec-mist" aria-labelledby="agents-title">
+    <section id="agents" className="sec" data-hour="18.3 18.9" aria-labelledby="agents-title">
       <div className="wrap">
         <div className="sec-head">
-          <h2 id="agents-title" className="d2" data-lines>
-            Meet the agents. Give them something to do.
+          <h2 id="agents-title" className="t2" data-lines>
+            Before you head home, try one yourself
           </h2>
           <p>These are small demos on sample data. Yours would run on your documents, your tools and your rules.</p>
         </div>

@@ -3,16 +3,12 @@ import localFont from "next/font/local"
 import { Footer } from "@/components/layout/Footer"
 import { Header } from "@/components/layout/Header"
 import { SmoothScroll } from "@/components/motion/SmoothScroll"
+import { World } from "@/components/world/World"
 import { site } from "@/content/site"
 import "./globals.css"
 
-const mona = localFont({
-  src: "../fonts/mona-sans.woff2",
-  variable: "--font-mona",
-  weight: "200 900",
-  declarations: [{ prop: "font-stretch", value: "75% 125%" }],
-  display: "swap",
-})
+const display = localFont({ src: "../fonts/funnel-display.woff2", variable: "--font-display", weight: "300 800", display: "swap" })
+const sans = localFont({ src: "../fonts/funnel-sans.woff2", variable: "--font-sans", weight: "300 800", display: "swap" })
 
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
@@ -33,7 +29,7 @@ export const metadata: Metadata = {
   twitter: { card: "summary_large_image", title: "BRILYX | AI agents, automation, websites and apps", description: site.description },
 }
 
-export const viewport: Viewport = { themeColor: "#2b57d9" }
+export const viewport: Viewport = { themeColor: "#111c52" }
 
 const organizationJsonLd = JSON.stringify({
   "@context": "https://schema.org",
@@ -48,12 +44,13 @@ const organizationJsonLd = JSON.stringify({
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" className={mona.variable}>
+    <html lang="en" className={`${display.variable} ${sans.variable}`} data-tone="night" suppressHydrationWarning>
       <body>
         <script type="application/ld+json">{organizationJsonLd}</script>
         <a href="#main" className="skip">
           Skip to content
         </a>
+        <World />
         <SmoothScroll />
         <Header />
         {children}

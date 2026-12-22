@@ -12,8 +12,10 @@ export const metadata: Metadata = {
 export default function ServicesPage() {
   return (
     <>
-      <PageHero title="AI systems, websites and apps" lead="Pick the job you want done. Every page has a demo you can try and shows how the system works inside." />
-      <section className="sec" aria-label="All services">
+      <PageHero hours="9 9.6"
+        object="links"
+        title="Pick a job. We'll build what does it." lead="AI systems, websites and apps. Every page has a demo you can try." />
+      <section className="sec" data-hour="11 13.5" aria-label="All services">
         <div className="wrap">
           <ServiceIndex />
         </div>

@@ -1,16 +1,19 @@
 import type { ReactNode } from "react"
-import { Mark } from "@/components/ui/Logo"
+import type { ObjectKey } from "@/components/world/object-keys"
 
-export function PageHero({ title, lead, children }: { title: string; lead: string; children?: ReactNode }) {
+type PageHeroProps = { title: string; lead: string; hours: string; object?: ObjectKey; children?: ReactNode }
+
+export function PageHero({ title, lead, hours, object, children }: PageHeroProps) {
   return (
-    <section className="hero" data-over="blue">
-      <Mark className="hero-mark" body="var(--blue-deep)" accent="var(--signal)" />
+    <section className="hero" data-hour={hours} data-look="horizon" data-object={object}>
       <div className="wrap">
-        <h1 className="d1" data-lines>
+        <h1 className="t1" data-lines>
           {title}
         </h1>
-        <p className="lede">{lead}</p>
-        {children}
+        <div className="chapter-foot">
+          <p className="lede">{lead}</p>
+          {children}
+        </div>
       </div>
     </section>
   )

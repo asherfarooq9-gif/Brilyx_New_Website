@@ -2,10 +2,10 @@ import { faqs } from "@/content/approach"
 
 export function Faq() {
   return (
-    <section className="sec sec-mist" aria-labelledby="faq-title">
+    <section className="sec" data-hour="27 27.8" aria-labelledby="faq-title">
       <div className="wrap faq">
-        <h2 id="faq-title" className="d2" data-lines>
-          Asked before every AI project
+        <h2 id="faq-title" className="t2" data-lines>
+          Questions that keep people up at night
         </h2>
         <div>
           {faqs.map((item) => (

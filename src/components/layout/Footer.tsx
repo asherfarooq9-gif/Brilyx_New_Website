@@ -7,24 +7,28 @@ const GREETING = "Hello BRILYX, I'd like to discuss a project."
 
 export function Footer() {
   return (
-    <footer className="foot" data-over="blue">
-      <div className="wrap">
-        <div className="foot-cta">
-          <h2 className="d1" data-lines>
-            Which job does nobody want to do twice?
+    <footer>
+      <section className="chapter foot-cta" data-hour="28.6 29.6" data-look="horizon" data-object="logo" aria-label="Start a project">
+        <div className="chapter-stage wrap">
+          <h2 className="t1" data-lines>
+            What should be done by tomorrow morning?
           </h2>
-          <p className="lede">Tell us about it. We&rsquo;ll say whether AI, a simple automation or nothing at all is the right fix.</p>
-          <div className="actions">
-            <Link href="/contact" className="btn btn-signal">
-              Start a project
-            </Link>
-            <a href={`${site.whatsapp.href}?text=${encodeURIComponent(GREETING)}`} target="_blank" rel="noopener noreferrer" className="btn btn-ghost">
-              Message us on WhatsApp
-            </a>
+          <div className="chapter-foot">
+            <p className="lede">Tell us the job. We&rsquo;ll say whether AI, a simple automation or nothing at all is the right fix.</p>
+            <div className="actions">
+              <Link href="/contact" className="btn">
+                Start a project
+              </Link>
+              <a href={`${site.whatsapp.href}?text=${encodeURIComponent(GREETING)}`} target="_blank" rel="noopener noreferrer" className="btn btn-quiet">
+                Message on WhatsApp
+              </a>
+            </div>
           </div>
         </div>
+      </section>
 
-        <div className="foot-links">
+      <div className="foot" data-hour="29.6" data-look="sky">
+        <div className="wrap foot-links">
           <nav aria-label="Services" className="foot-services">
             {services.map((service) => (
               <Link key={service.slug} href={`/services/${service.slug}`}>
@@ -51,9 +55,7 @@ export function Footer() {
             ))}
           </div>
         </div>
-      </div>
-      <div className="foot-word">
-        <div data-rise>
+        <div className="wrap foot-word">
           <Wordmark accent="var(--signal)" />
         </div>
       </div>

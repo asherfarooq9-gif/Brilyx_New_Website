@@ -12,10 +12,12 @@ export const metadata: Metadata = {
 export default function AboutPage() {
   return (
     <>
-      <PageHero title="A small studio for useful software" lead="We design, write and test the whole thing ourselves, from the first screen to the model behind it." />
-      <section className="sec" aria-labelledby="belief-title">
+      <PageHero hours="7.4 8"
+        object="logo"
+        title="A small studio for useful software" lead="We design, write and test the whole thing ourselves, from the first screen to the model behind it." />
+      <section className="sec" data-hour="10.4 11.4" aria-labelledby="belief-title">
         <div className="wrap split">
-          <h2 id="belief-title" className="d2" data-lines>
+          <h2 id="belief-title" className="t2" data-lines>
             Impressive demos are easy. Dependable systems are the job.
           </h2>
           <div className="big">
@@ -24,9 +26,9 @@ export default function AboutPage() {
           </div>
         </div>
       </section>
-      <section className="sec sec-mist" aria-labelledby="principles-title">
+      <section className="sec" data-hour="12 15" aria-labelledby="principles-title">
         <div className="wrap split">
-          <h2 id="principles-title" className="d2" data-lines>
+          <h2 id="principles-title" className="t2" data-lines>
             What we hold to
           </h2>
           <dl className="caps caps-one">

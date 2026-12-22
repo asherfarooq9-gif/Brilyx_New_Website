@@ -2,10 +2,10 @@ import { approach } from "@/content/approach"
 
 export function Process() {
   return (
-    <section className="sec" aria-labelledby="process-title">
+    <section className="sec" data-hour="26 26.6" aria-labelledby="process-title">
       <div className="wrap">
         <div className="sec-head">
-          <h2 id="process-title" className="d2" data-lines>
+          <h2 id="process-title" className="t2" data-lines>
             Small proof first. Big build second.
           </h2>
         </div>
