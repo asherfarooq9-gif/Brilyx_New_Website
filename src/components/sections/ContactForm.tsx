@@ -1,9 +1,7 @@
 "use client"
 
-import { useState, type FormEvent, type ReactNode } from "react"
-import { ChevronDown } from "lucide-react"
+import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react"
 import { SERVICE_OPTIONS, contactSchema, serviceLabel, toFieldErrors, type ContactField } from "@/lib/contact-schema"
-import { cn } from "@/lib/cn"
 import { site } from "@/content/site"
 
 type FieldErrors = Partial<Record<ContactField, string>>
@@ -17,11 +15,17 @@ function focusFirstError(form: HTMLFormElement, errors: FieldErrors) {
   if (element instanceof HTMLElement) element.focus()
 }
 
-const INPUT =
-  "w-full rounded-brand border border-line bg-white px-4 py-3.5 text-ink placeholder:text-ink-soft/80transition-colors focus:border-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/25 aria-[invalid=true]:border-error"
-
 export function ContactForm() {
   const [errors, setErrors] = useState<FieldErrors>({})
+  const serviceRef = useRef<HTMLSelectElement>(null)
+
+  // Service pages link here with ?service=<slug>. Read on the client so the page itself stays static.
+  useEffect(() => {
+    const requested = new URLSearchParams(window.location.search).get("service")
+    if (serviceRef.current && SERVICE_OPTIONS.some((option) => option.value === requested)) {
+      serviceRef.current.value = requested ?? ""
+    }
+  }, [])
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -54,19 +58,19 @@ export function ContactForm() {
   }
 
   return (
-    <form onSubmit={handleSubmit} noValidate className="space-y-6 rounded-brand border border-line bg-white p-6 shadow-card sm:p-10">
-      <div className="grid gap-6 sm:grid-cols-2">
+    <form onSubmit={handleSubmit} noValidate className="form">
+      <div className="form-pair">
         <Field label="Name" name="name" error={errors.name}>
-          <input id="name" name="name" type="text" autoComplete="name" required aria-required="true" aria-invalid={Boolean(errors.name)} aria-describedby={errors.name ? "name-error" : undefined} className={INPUT} />
+          <input id="name" name="name" type="text" autoComplete="name" required aria-required="true" aria-invalid={Boolean(errors.name)} aria-describedby={errors.name ? "name-error" : undefined} />
         </Field>
         <Field label="Email" name="email" error={errors.email}>
-          <input id="email" name="email" type="email" autoComplete="email" required aria-required="true" aria-invalid={Boolean(errors.email)} aria-describedby={errors.email ? "email-error" : undefined} placeholder="you@company.com" className={INPUT} />
+          <input id="email" name="email" type="email" autoComplete="email" required aria-required="true" aria-invalid={Boolean(errors.email)} aria-describedby={errors.email ? "email-error" : undefined} placeholder="you@company.com" />
         </Field>
       </div>
 
       <Field label="What do you need?" name="service" error={errors.service}>
-        <div className="relative">
-          <select id="service" name="service" defaultValue="" required aria-required="true" aria-invalid={Boolean(errors.service)} aria-describedby={errors.service ? "service-error" : undefined} className={cn(INPUT, "appearance-none")}>
+        <div className="select">
+          <select ref={serviceRef} id="service" name="service" defaultValue="" required aria-required="true" aria-invalid={Boolean(errors.service)} aria-describedby={errors.service ? "service-error" : undefined}>
             <option value="" disabled>
               Select a service
             </option>
@@ -76,40 +80,39 @@ export function ContactForm() {
               </option>
             ))}
           </select>
-          <ChevronDown className="pointer-events-none absolute top-1/2 right-4 size-4 -translate-y-1/2 text-ink-soft" aria-hidden />
         </div>
       </Field>
 
-      <Field label="Tell us about your project" name="message" error={errors.message}>
-        <textarea id="message" name="message" rows={6} required aria-required="true" aria-invalid={Boolean(errors.message)} aria-describedby={errors.message ? "message-error" : undefined} className={cn(INPUT, "resize-y")} />
+      <Field label="What takes too long today, or what do you want to build?" name="message" error={errors.message}>
+        <textarea id="message" name="message" rows={6} required aria-required="true" aria-invalid={Boolean(errors.message)} aria-describedby={errors.message ? "message-error" : undefined} />
       </Field>
 
       {/* Honeypot: hidden from people and assistive tech, tempting to bots. */}
-      <div aria-hidden className="absolute -left-[9999px] h-0 w-0 overflow-hidden">
+      <div aria-hidden className="trap">
         <label htmlFor="company">Company</label>
         <input id="company" name="company" type="text" tabIndex={-1} autoComplete="off" />
       </div>
 
       <button
         type="submit"
-        className="eyebrow inline-flex h-[3.25rem] items-center justify-center gap-3 rounded-brand bg-primary px-8 text-white transition-colors hover:bg-primary-deep"
+        className="btn btn-signal"
       >
         Continue to WhatsApp
       </button>
-      <p className="text-sm text-ink-soft">We&rsquo;ll open WhatsApp with your completed enquiry. Tap Send there to deliver it to BRILYX.</p>
+      <p className="form-note">We&rsquo;ll open WhatsApp with your completed enquiry. Tap Send there to deliver it to BRILYX.</p>
     </form>
   )
 }
 
 function Field({ label, name, error, children }: { label: string; name: string; error?: string; children: ReactNode }) {
   return (
-    <div>
-      <label htmlFor={name} className="eyebrow mb-3 block text-ink">
+    <div className="field">
+      <label htmlFor={name}>
         {label}
       </label>
       {children}
       {error ? (
-        <p id={`${name}-error`} role="alert" className="mt-2 text-sm text-error">
+        <p id={`${name}-error`} role="alert" className="form-error">
           {error}
         </p>
       ) : null}

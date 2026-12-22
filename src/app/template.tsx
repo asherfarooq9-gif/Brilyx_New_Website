@@ -1,16 +1,14 @@
-import { MotionController } from "@/components/motion/MotionController"
+import type { ReactNode } from "react"
+import { Curtain } from "@/components/motion/Curtain"
+import { PageMotion } from "@/components/motion/PageMotion"
 
-// A template (unlike a layout) remounts on every navigation, which re-runs MotionController for the new page.
-export default function Template({ children }: { children: React.ReactNode }) {
+// A template (unlike a layout) remounts on every navigation, which restarts the page's motion.
+export default function Template({ children }: { children: ReactNode }) {
   return (
     <>
+      <Curtain />
       <main id="main">{children}</main>
-      <div
-        data-page-wipe
-        aria-hidden
-        className="pointer-events-none invisible fixed inset-0 z-[80] bg-primary-deep"
-      />
-      <MotionController />
+      <PageMotion />
     </>
   )
 }

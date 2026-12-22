@@ -1,37 +1,39 @@
+import { existsSync } from "node:fs"
+import path from "node:path"
 import { describe, expect, it } from "vitest"
-import { assets, projectAsset } from "./assets"
-import { projects } from "./projects"
+import { SERVICE_OPTIONS } from "@/lib/contact-schema"
+import { builds, projects } from "./projects"
 import { services } from "./services"
 
 describe("content integrity", () => {
-  it("defines exactly the four BRILYX services with unique slugs", () => {
-    expect(services.map((service) => service.slug)).toEqual([
-      "website-development",
-      "app-development",
-      "ai-automation",
-      "chatbot-integration",
-    ])
-  })
+  const slugs = services.map((service) => service.slug)
 
-  it("points every service at a declared asset", () => {
-    for (const service of services) expect(assets[service.asset]).toBeDefined()
-  })
-
-  it("gives every project a unique slug and a valid service category", () => {
-    const slugs = projects.map((project) => project.slug)
-    expect(new Set(slugs).size).toBe(slugs.length)
-    const serviceSlugs = new Set<string>(services.map((service) => service.slug))
-    for (const project of projects) expect(serviceSlugs.has(project.category)).toBe(true)
-  })
-
-  it("has at least one project in every category (the hero and tabs rely on it)", () => {
-    for (const service of services) {
-      expect(projects.some((project) => project.category === service.slug)).toBe(true)
+  it("has unique service, project and build identifiers", () => {
+    for (const list of [slugs, projects.map((item) => item.slug), builds.map((item) => item.repo)]) {
+      expect(new Set<string>(list).size).toBe(list.length)
     }
   })
 
-  it("derives project image paths from the slug", () => {
-    expect(projectAsset("demo", "Demo").src).toBe("/images/projects/demo.webp")
-    expect(projectAsset("app-project-one", "Demo").src).toBe("/images/projects/app-development/app-project-one.webp")
+  it("keeps the original service addresses alive", () => {
+    expect(slugs).toEqual(expect.arrayContaining(["website-development", "app-development", "ai-automation", "chatbot-integration"]))
+  })
+
+  it("has the twelve services the homepage promises, each with its own demo", () => {
+    expect(services).toHaveLength(12)
+    expect(new Set(services.map((service) => service.demo)).size).toBe(12)
+  })
+
+  it("gives every AI service at least one reference build, except chat", () => {
+    const covered = new Set<string>(builds.map((build) => build.service))
+    const missing = services.filter((service) => service.group === "ai" && !covered.has(service.slug)).map((service) => service.slug)
+    expect(missing).toEqual(["chatbot-integration"])
+  })
+
+  it("points every project at an image that exists", () => {
+    for (const project of projects) expect(existsSync(path.join(process.cwd(), "public", project.image.src))).toBe(true)
+  })
+
+  it("offers every service in the contact form", () => {
+    expect(SERVICE_OPTIONS.map((option) => option.value)).toEqual([...slugs, "not-sure"])
   })
 })

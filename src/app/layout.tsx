@@ -1,20 +1,22 @@
 import type { Metadata, Viewport } from "next"
-import { Inter, Poppins } from "next/font/google"
+import localFont from "next/font/local"
 import { Footer } from "@/components/layout/Footer"
 import { Header } from "@/components/layout/Header"
-import { Rail } from "@/components/layout/Rail"
-import { ServiceNav } from "@/components/layout/ServiceNav"
 import { SmoothScroll } from "@/components/motion/SmoothScroll"
-import { WhatsAppButton } from "@/components/ui/WhatsAppButton"
 import { site } from "@/content/site"
 import "./globals.css"
 
-const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "swap" })
-const poppins = Poppins({ subsets: ["latin"], weight: ["500", "600"], variable: "--font-poppins", display: "swap" })
+const mona = localFont({
+  src: "../fonts/mona-sans.woff2",
+  variable: "--font-mona",
+  weight: "200 900",
+  declarations: [{ prop: "font-stretch", value: "75% 125%" }],
+  display: "swap",
+})
 
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
-  title: { default: "BRILYX — Digital engineering studio", template: "%s | BRILYX" },
+  title: { default: "BRILYX | AI agents, automation, websites and apps", template: "%s | BRILYX" },
   description: site.description,
   applicationName: "BRILYX",
   icons: {
@@ -24,14 +26,14 @@ export const metadata: Metadata = {
   openGraph: {
     type: "website",
     siteName: "BRILYX",
-    title: "BRILYX — Digital engineering studio",
+    title: "BRILYX | AI agents, automation, websites and apps",
     description: site.description,
     url: "/",
   },
-  twitter: { card: "summary_large_image", title: "BRILYX — Digital engineering studio", description: site.description },
+  twitter: { card: "summary_large_image", title: "BRILYX | AI agents, automation, websites and apps", description: site.description },
 }
 
-export const viewport: Viewport = { themeColor: "#3560be" }
+export const viewport: Viewport = { themeColor: "#2b57d9" }
 
 const organizationJsonLd = JSON.stringify({
   "@context": "https://schema.org",
@@ -44,32 +46,18 @@ const organizationJsonLd = JSON.stringify({
   sameAs: site.social.map((item) => item.href),
 })
 
-// Marks <html> as JS-enabled (enables hero start states) and un-hides the hero if animation never starts.
-const BOOT_SCRIPT = `document.documentElement.classList.add("js");setTimeout(function(){document.documentElement.classList.add("hero-ready")},3500)`
-
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" className={`${inter.variable} ${poppins.variable}`} suppressHydrationWarning>
-      <head>
-        <script>{BOOT_SCRIPT}</script>
-        <script type="application/ld+json">{organizationJsonLd}</script>
-      </head>
+    <html lang="en" className={mona.variable}>
       <body>
-        <a
-          href="#main"
-          className="fixed top-3 left-3 z-[100] -translate-y-20 rounded-brand bg-primary px-4 py-3 text-sm text-white focus:translate-y-0"
-        >
+        <script type="application/ld+json">{organizationJsonLd}</script>
+        <a href="#main" className="skip">
           Skip to content
         </a>
         <SmoothScroll />
-        <Rail />
         <Header />
-        <div className="site-content lg:pl-20">
-          {children}
-          <Footer />
-        </div>
-        <WhatsAppButton />
-        <ServiceNav />
+        {children}
+        <Footer />
       </body>
     </html>
   )

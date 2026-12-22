@@ -1,12 +1,10 @@
 import { z } from "zod"
+import { services } from "@/content/services"
 
 export const SERVICE_OPTIONS = [
-  { value: "website-development", label: "Website Development" },
-  { value: "app-development", label: "App Development" },
-  { value: "ai-automation", label: "AI Automation" },
-  { value: "chatbot-integration", label: "Chatbot Integration" },
-  { value: "not-sure", label: "Not sure yet" },
-] as const
+  ...services.map((service) => ({ value: service.slug, label: service.title })),
+  { value: "not-sure" as const, label: "Not sure yet" },
+]
 
 const serviceValues = SERVICE_OPTIONS.map((option) => option.value) as [
   (typeof SERVICE_OPTIONS)[number]["value"],

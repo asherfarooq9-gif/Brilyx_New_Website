@@ -14,20 +14,17 @@ function resolveSiteUrl(): string {
 export const site = {
   name: "BRILYX",
   url: resolveSiteUrl(),
-  tagline: "Digital experiences. Engineered to impress.",
+  tagline: "Software that reads, answers and acts.",
   description:
-    "BRILYX is a digital engineering studio building custom-coded websites, applications, AI automation and chatbot integrations for ambitious businesses.",
+    "BRILYX builds custom AI agents, automation, websites and apps for companies. Knowledge agents, support agents, voice agents and document AI, built around how you work.",
   email: "brilyx.0@gmail.com",
   whatsapp: { display: "+92 339 5224149", href: "https://wa.me/923395224149" },
   social: [
     { label: "brilyxofficial", href: "https://www.instagram.com/brilyxofficial/", icon: "instagram" },
   ] satisfies SocialLink[],
   nav: [
-    { label: "Home", href: "/" },
     { label: "Services", href: "/services" },
-    { label: "Capabilities", href: "/#service-capabilities" },
     { label: "Work", href: "/work" },
     { label: "About", href: "/about" },
-    { label: "Contact", href: "/contact" },
   ],
 } as const

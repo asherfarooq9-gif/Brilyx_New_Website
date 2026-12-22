@@ -21,6 +21,16 @@ const contentSecurityPolicy = [
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  // Project addresses from the previous version of the site.
+  async redirects() {
+    return [
+      { source: "/work/website-project-one", destination: "/work/al-quran-academy", permanent: true },
+      { source: "/work/website-project-two", destination: "/work/dynamic-enterprises", permanent: true },
+      { source: "/work/website-project-three", destination: "/work/faisal-hayat-traders", permanent: true },
+      { source: "/work/app-project-one", destination: "/work/smartride", permanent: true },
+      { source: "/work/:old(automation-project-.*|chatbot-project-.*)", destination: "/work", permanent: true },
+    ]
+  },
   async headers() {
     return [
       {
