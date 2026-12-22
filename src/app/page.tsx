@@ -7,6 +7,7 @@ import { Constellation } from "@/components/sections/Constellation"
 import { Faq } from "@/components/sections/Faq"
 import { Process } from "@/components/sections/Process"
 import { WorkGallery } from "@/components/sections/WorkGallery"
+import { SkyTitle } from "@/components/ui/SkyTitle"
 import { builds } from "@/content/projects"
 
 export const metadata: Metadata = { alternates: { canonical: "/" } }
@@ -18,9 +19,7 @@ export default function HomePage() {
     <>
       <section className="chapter chapter-first" data-hour="5.667 5.8" data-look="horizon" data-object="logo">
         <div className="chapter-stage wrap">
-          <h1 className="t0" data-lines>
-            It&rsquo;s 5:40 am. The work is already done.
-          </h1>
+          <SkyTitle as="h1" wide={["It’s 5:40 am.", "The work is done."]} narrow={["It’s 5:40 am.", "The work", "is done."]} />
           <div className="chapter-foot">
             <p className="lede">BRILYX builds AI agents, automation, websites and apps that keep your company moving around the clock.</p>
             <div className="actions">
@@ -38,7 +37,8 @@ export default function HomePage() {
       <Chapter
         hours="7.6 8.6"
         object="pages"
-        title="The morning post reads itself."
+        wide={["The post", "reads itself."]}
+        narrow={["The post", "reads", "itself."]}
         body="Contracts, invoices, manuals and policies. An agent finds the right line, checks it and shows you where it came from."
         links={[
           { label: "Knowledge agents", href: "/services/rag-knowledge-agents" },
@@ -48,7 +48,8 @@ export default function HomePage() {
       <Chapter
         hours="11.6 13"
         object="voice"
-        title="Lunch rush, and nobody is on hold."
+        wide={["Lunch rush.", "No one on hold."]}
+        narrow={["Lunch rush.", "No one", "on hold."]}
         body="On the phone, on WhatsApp, on your website. Your customers get an answer in your tone, or a person when they need one."
         links={[
           { label: "Voice agents", href: "/services/voice-ai-agents" },
@@ -58,7 +59,8 @@ export default function HomePage() {
       <Chapter
         hours="16 16.8"
         object="links"
-        title="The follow-ups follow themselves up."
+        wide={["Follow-ups", "send themselves."]}
+        narrow={["Follow-ups", "send", "themselves."]}
         body="Bookings made, tickets routed, refunds drafted. Every tool stays connected, and you approve anything that matters."
         links={[
           { label: "Support agents", href: "/services/ai-support-agents" },

@@ -15,7 +15,7 @@ export default function WorkPage() {
     <>
       <PageHero hours="18.4 19"
         object="logo"
-        title="Things we've built" lead="Websites and apps first, then the AI systems you can open up and read." />
+        wide={["Things we", "have built."]} narrow={["Things", "we have", "built."]} lead="Websites and apps first, then the AI systems you can open up and read." />
       <section className="sec-work" data-hour="20 21.4" data-look="horizon" aria-label="Websites and apps">
         <WorkGallery />
       </section>

@@ -92,6 +92,9 @@ function createVoice(add: AddPiece): WorldObject {
 function createLinks(add: AddPiece): WorldObject {
   const group = new THREE.Group()
   const rings = [0.98, 0.76, 0.54].map((radius) => add(group, new THREE.TorusGeometry(radius, 0.085, 28, 110)))
+  const RADII = [0.98, 0.76, 0.54]
+  // One bead travels round each ring, like work moving between tools.
+  const beads = rings.map((ring) => add(ring, new THREE.SphereGeometry(0.125, 28, 20), true))
   const core = add(group, new THREE.SphereGeometry(0.24, 48, 32), true)
   return {
     group,
@@ -99,6 +102,10 @@ function createLinks(add: AddPiece): WorldObject {
       rings[0].rotation.set(1.15 + time * 0.22, 0.3, time * 0.1)
       rings[1].rotation.set(0.4, 1 + time * 0.34, 0.2)
       rings[2].rotation.set(time * 0.45, 0.5, 1.2 + time * 0.2)
+      beads.forEach((bead, i) => {
+        const angle = time * (0.9 + i * 0.35) + i * 2
+        bead.position.set(Math.cos(angle) * RADII[i], Math.sin(angle) * RADII[i], 0)
+      })
       core.scale.setScalar(1 + Math.sin(time * 1.6) * 0.05)
     },
   }

@@ -3,6 +3,8 @@
 import { useRef } from "react"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
+import { Dial } from "@/components/layout/Dial"
+import { Sound } from "@/components/layout/Sound"
 import { Logo } from "@/components/ui/Logo"
 import { site } from "@/content/site"
 
@@ -18,11 +20,9 @@ export function Header() {
         <Link href="/" aria-label="BRILYX home">
           <Logo />
         </Link>
-        <p className="dial" aria-hidden>
-          <i />
-          <span data-clock>05:40</span>
-        </p>
+        <Dial />
         <nav aria-label="Main" className="head-nav">
+          <Sound />
           {site.nav.map((item) => (
             <Link key={item.href} href={item.href} aria-current={isCurrent(item.href)}>
               {item.label}

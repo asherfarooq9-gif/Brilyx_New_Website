@@ -7,8 +7,8 @@ import { World } from "@/components/world/World"
 import { site } from "@/content/site"
 import "./globals.css"
 
-const display = localFont({ src: "../fonts/funnel-display.woff2", variable: "--font-display", weight: "300 800", display: "swap" })
-const sans = localFont({ src: "../fonts/funnel-sans.woff2", variable: "--font-sans", weight: "300 800", display: "swap" })
+const display = localFont({ src: "../fonts/imbue.woff2", variable: "--font-display", weight: "100 900", display: "swap" })
+const sans = localFont({ src: "../fonts/instrument-sans.woff2", variable: "--font-sans", weight: "400 700", display: "swap" })
 
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
@@ -42,9 +42,15 @@ const organizationJsonLd = JSON.stringify({
   sameAs: site.social.map((item) => item.href),
 })
 
+// Hides headings the 3D scene will draw, before first paint. World.tsx shows them again if the scene cannot start.
+const GL_SCRIPT = `try{if(document.createElement("canvas").getContext("webgl2"))document.documentElement.classList.add("gl")}catch(e){}`
+
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="en" className={`${display.variable} ${sans.variable}`} data-tone="night" suppressHydrationWarning>
+      <head>
+        <script>{GL_SCRIPT}</script>
+      </head>
       <body>
         <script type="application/ld+json">{organizationJsonLd}</script>
         <a href="#main" className="skip">

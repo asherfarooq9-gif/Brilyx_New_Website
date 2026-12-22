@@ -29,7 +29,7 @@ src/components/world/     the sky: hours.ts (light at each time), shaders.ts, ob
 src/components/demos/     one interactive demo per service
 src/components/sections/  page sections
 src/components/motion/    PageMotion (scroll motion), SmoothScroll
-src/fonts/                Funnel Display and Funnel Sans (SIL Open Font License)
+src/fonts/                Imbue and Instrument Sans (SIL Open Font License)
 ```
 
 **Add a service:** add a record to `services.ts` and point `demo` at a component in `components/demos/index.tsx`. The page, menu, footer, sitemap and contact form update themselves.
@@ -39,6 +39,8 @@ src/fonts/                Funnel Display and Funnel Sans (SIL Open Font License)
 ## The sky
 
 Give a section `data-hour="from to"` (5.6 is dawn, 24 is midnight, 29.6 is the next dawn). Add `data-look="horizon"` to show the water, and `data-object="logo | pages | voice | links"` to raise a glass object. `World.tsx` reads these and blends between sections. Text switches between dark and light with the time.
+
+Headlines made with `SkyTitle` are drawn by the scene as letters standing in the water (`title.ts`); the real heading stays in the page. `effects.ts` holds the flying letters, bubbles, lanterns, sailing boat and pointer sparks. The sun in the header is a slider for the whole page, and Sound is generated in the browser.
 
 The 3D code loads after the page is readable and lowers its own resolution on slow devices. Without WebGL the page shows a plain gradient for each hour. With `prefers-reduced-motion` nothing moves by itself.
 

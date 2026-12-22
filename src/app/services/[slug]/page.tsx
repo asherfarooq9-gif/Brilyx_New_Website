@@ -91,7 +91,7 @@ export default async function ServicePage({ params }: { params: Promise<Params> 
               ))}
             </ul>
           </div>
-          <dl className="caps">
+          <dl className="caps" data-cascade>
             {service.capabilities.map((item) => (
               <div key={item.title}>
                 <dt>{item.title}</dt>

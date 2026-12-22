@@ -1,3 +1,4 @@
+.demo, .wd-window, .pd-phone { transition: transform 0.5s var(--ease); }
 .demo { overflow: hidden; color: var(--navy); background: #fff; border-radius: 1.6rem; box-shadow: 0 2rem 6rem rgb(5 8 25 / 0.35); }
 .demo-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 0.2rem 1rem; min-height: 3.25rem; padding: 0.4rem clamp(1rem, 2.5vw, 1.75rem); border-bottom: 1.5px solid var(--line); }
 .demo-bar strong { font-weight: 650; }

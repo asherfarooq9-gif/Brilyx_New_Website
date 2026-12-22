@@ -2,7 +2,7 @@ import { GITHUB, type Build } from "@/content/projects"
 
 export function BuildList({ items }: { items: readonly Build[] }) {
   return (
-    <ul className="builds">
+    <ul className="builds" data-cascade>
       {items.map((build) => (
         <li key={build.repo}>
           <a href={`${GITHUB}/${build.repo}`} target="_blank" rel="noopener noreferrer">

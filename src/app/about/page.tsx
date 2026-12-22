@@ -14,7 +14,7 @@ export default function AboutPage() {
     <>
       <PageHero hours="7.4 8"
         object="logo"
-        title="A small studio for useful software" lead="We design, write and test the whole thing ourselves, from the first screen to the model behind it." />
+        wide={["A small studio", "for useful software."]} narrow={["A small studio", "for useful", "software."]} lead="We design, write and test the whole thing ourselves, from the first screen to the model behind it." />
       <section className="sec" data-hour="10.4 11.4" aria-labelledby="belief-title">
         <div className="wrap split">
           <h2 id="belief-title" className="t2" data-lines>
@@ -31,7 +31,7 @@ export default function AboutPage() {
           <h2 id="principles-title" className="t2" data-lines>
             What we hold to
           </h2>
-          <dl className="caps caps-one">
+          <dl className="caps caps-one" data-cascade>
             {principles.map((item) => (
               <div key={item.title}>
                 <dt>{item.title}</dt>

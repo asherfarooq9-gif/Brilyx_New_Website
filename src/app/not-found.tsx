@@ -3,7 +3,7 @@ import { PageHero } from "@/components/sections/PageHero"
 
 export default function NotFound() {
   return (
-    <PageHero hours="25" title="We couldn't find that page" lead="It may have moved when we rebuilt the site.">
+    <PageHero hours="25" wide={["This page", "sailed away."]} narrow={["This page", "sailed", "away."]} lead="It may have moved when we rebuilt the site.">
       <div className="actions">
         <Link href="/" className="btn">
           Go to the homepage

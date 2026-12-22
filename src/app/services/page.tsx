@@ -14,7 +14,7 @@ export default function ServicesPage() {
     <>
       <PageHero hours="9 9.6"
         object="links"
-        title="Pick a job. We'll build what does it." lead="AI systems, websites and apps. Every page has a demo you can try." />
+        wide={["Pick a job.", "We’ll build for it."]} narrow={["Pick a job.", "We’ll build", "for it."]} lead="AI systems, websites and apps. Every page has a demo you can try." />
       <section className="sec" data-hour="11 13.5" aria-label="All services">
         <div className="wrap">
           <ServiceIndex />

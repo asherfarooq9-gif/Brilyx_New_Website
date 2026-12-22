@@ -1,4 +1,5 @@
 import Link from "next/link"
+import { SkyTitle } from "@/components/ui/SkyTitle"
 import { Wordmark } from "@/components/ui/Logo"
 import { services } from "@/content/services"
 import { site } from "@/content/site"
@@ -10,9 +11,7 @@ export function Footer() {
     <footer>
       <section className="chapter foot-cta" data-hour="28.6 29.6" data-look="horizon" data-object="logo" aria-label="Start a project">
         <div className="chapter-stage wrap">
-          <h2 className="t1" data-lines>
-            What should be done by tomorrow morning?
-          </h2>
+          <SkyTitle wide={["What should", "be done by tomorrow?"]} narrow={["What should", "be done by", "tomorrow?"]} />
           <div className="chapter-foot">
             <p className="lede">Tell us the job. We&rsquo;ll say whether AI, a simple automation or nothing at all is the right fix.</p>
             <div className="actions">
@@ -20,7 +19,7 @@ export function Footer() {
                 Start a project
               </Link>
               <a href={`${site.whatsapp.href}?text=${encodeURIComponent(GREETING)}`} target="_blank" rel="noopener noreferrer" className="btn btn-quiet">
-                Message on WhatsApp
+                WhatsApp us
               </a>
             </div>
           </div>

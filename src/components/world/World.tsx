@@ -9,7 +9,7 @@ import type { World as WorldEngine, WorldTarget } from "./world"
 const REDUCED_MOTION = "(prefers-reduced-motion: reduce)"
 /** Part of the window height over which one section's light blends into the next. */
 const BLEND = 0.34
-const RIPPLE_GAP_MS = 130
+const RIPPLE_GAP_MS = 70
 const INTERACTIVE = "a, button, input, select, textarea, summary, label, dialog, .demo, .case-shot, .form"
 
 const clamp = (value: number) => Math.min(1, Math.max(0, value))
@@ -20,10 +20,24 @@ const smooth = (from: number, to: number, value: number) => {
 const css = (color: Rgb) => `rgb(${color.map((channel) => Math.round(channel * 255)).join(" ")})`
 const isObjectKey = (value: string | undefined): value is ObjectKey => OBJECT_KEYS.some((key) => key === value)
 
-type Scene = { top: number; height: number; from: number; to: number; look: number; object: ObjectKey | null; isFirst: boolean }
+type Scene = { top: number; height: number; from: number; to: number; look: number; object: ObjectKey | null; title: readonly string[] | null; isFirst: boolean }
+
+const titles = new Map<string, readonly string[]>()
+/** Lines are separated by "|". The same text always returns the same array, so the renderer can compare by identity. */
+function readTitle(section: HTMLElement, isNarrow: boolean): readonly string[] | null {
+  const heading = section.querySelector<HTMLElement>("[data-wide]")
+  const text = isNarrow ? heading?.dataset.narrow : heading?.dataset.wide
+  if (!text) return null
+  const known = titles.get(text)
+  if (known) return known
+  const lines = text.split("|")
+  titles.set(text, lines)
+  return lines
+}
 
 /** Reads data-hour="from to", data-look and data-object from every section on the page. */
 function readScenes(): Scene[] {
+  const isNarrow = window.innerWidth / window.innerHeight <= 1.05
   return Array.from(document.querySelectorAll<HTMLElement>("[data-hour]")).map((element, index) => {
     const box = element.getBoundingClientRect()
     const [from, to = from] = (element.dataset.hour ?? "12").split(" ").map(Number)
@@ -35,6 +49,7 @@ function readScenes(): Scene[] {
       to,
       look: element.dataset.look === "horizon" ? 0 : 1,
       object: isObjectKey(object) ? object : null,
+      title: readTitle(element, isNarrow),
       isFirst: index === 0,
     }
   })
@@ -66,7 +81,16 @@ function targetAt(scenes: readonly Scene[], scroll: number, view: number): World
 
   const up = scene.isFirst ? 1 : smooth(0.12, 0.3, progress)
   const down = after ? 1 - smooth(0.82, 0.96, progress) : 1
-  return { ...values, object: scene.object, rise: up * down }
+  const titleUp = scene.isFirst ? 1 : smooth(0.02, 0.1, progress)
+  const titleDown = after ? 1 - smooth(0.88, 0.97, progress) : 1
+  return { ...values, object: scene.object, rise: up * down, title: scene.title, titleRise: titleUp * titleDown }
+}
+
+/** The headline is drawn to a canvas, so its font has to be ready first. */
+async function loadTitleFont() {
+  const family = getComputedStyle(document.documentElement).getPropertyValue("--font-display").split(",")[0]
+  // If it fails the letters are drawn in a fallback serif, which is better than no scene.
+  await document.fonts.load(`400 100px ${family}`).catch(() => [])
 }
 
 /** The sky, water and glass behind every page. Scrolling moves the clock. */
@@ -136,14 +160,14 @@ export function World() {
       }
       if (event.timeStamp - lastRipple > RIPPLE_GAP_MS) {
         lastRipple = event.timeStamp
-        engine.ripple(event.clientX, event.clientY)
+        engine.touch(event.clientX, event.clientY, false)
       }
     }
     function onDown(event: PointerEvent) {
       if (event.target instanceof Element && event.target.closest(INTERACTIVE)) return
       drag = { x: event.clientX, y: event.clientY }
       if (event.pointerType === "mouse") root.dataset.dragging = "true"
-      engine?.ripple(event.clientX, event.clientY)
+      engine?.touch(event.clientX, event.clientY, true)
     }
     function onUp() {
       drag = null
@@ -155,10 +179,14 @@ export function World() {
     }
 
     // The 3D code loads after the page is readable.
-    import("./world").then(({ createWorld }) => {
+    Promise.all([import("./world"), loadTitleFont()]).then(([{ createWorld }]) => {
       if (!isActive) return
       engine = createWorld(canvas)
-      if (!engine) return
+      if (!engine) {
+        root.classList.remove("gl")
+        return
+      }
+      root.classList.add("gl")
       canvas.dataset.ready = "true"
       update()
       if (isStill) return
@@ -168,7 +196,10 @@ export function World() {
       window.addEventListener("pointercancel", onUp)
       document.addEventListener("visibilitychange", onVisibility)
       engine.start()
-    }).catch((error: unknown) => console.error("[world] 3D background unavailable", error))
+    }).catch((error: unknown) => {
+      root.classList.remove("gl")
+      console.error("[world] 3D background unavailable", error)
+    })
 
     return () => {
       isActive = false
