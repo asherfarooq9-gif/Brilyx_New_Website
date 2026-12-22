@@ -1,11 +1,11 @@
 /* ---------- Chapters: a pinned screen while the sky and glass change behind it ---------- */
-.chapter { height: 210svh; touch-action: pan-y; }
-.chapter-first { height: 150svh; }
+.chapter { height: 240svh; touch-action: pan-y; }
+.chapter-first { height: 165svh; }
 .chapter-stage { position: sticky; top: 0; display: flex; flex-direction: column; justify-content: space-between; gap: 2rem; height: 100svh; min-height: 34rem; padding-block: calc(var(--head) + clamp(1rem, 4svh, 3.5rem)) clamp(1.75rem, 6svh, 4rem); }
 .chapter-stage .t1 { max-width: 8em; }
 .chapter-foot { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 1.5rem 3rem; }
 .chapter-foot .lede { max-width: 25em; font-weight: 500; }
-.foot-cta { height: 190svh; }
+.foot-cta { height: 215svh; }
 [data-tone="night"] .chapter-foot .lede { text-shadow: 0 0 1.1rem rgb(18 22 80 / 0.75); }
 @media (min-width: 900px) { .chapter { cursor: grab; } }
 @media (max-width: 899px) { .chapter-foot { gap: 1.1rem; } .chapter .btn { padding-inline: 1.3rem; } }

@@ -79,10 +79,13 @@ function targetAt(scenes: readonly Scene[], scroll: number, view: number): World
     values.look += (after.look - values.look) * t
   }
 
-  const up = scene.isFirst ? 1 : smooth(0.12, 0.3, progress)
-  const down = after ? 1 - smooth(0.82, 0.96, progress) : 1
-  const titleUp = scene.isFirst ? 1 : smooth(0.02, 0.1, progress)
-  const titleDown = after ? 1 - smooth(0.88, 0.97, progress) : 1
+  // The copy starts scrolling away here, so the letters sink and it never crosses them.
+  const step = view / scene.height
+  const leave = 1 - step * 0.5
+  const up = scene.isFirst ? 1 : smooth(step * 0.36, step * 0.66, progress)
+  const down = after ? 1 - smooth(leave, leave + step * 0.26, progress) : 1
+  const titleUp = scene.isFirst ? 1 : smooth(step * 0.3, step * 0.5, progress)
+  const titleDown = after ? 1 - smooth(leave, leave + step * 0.2, progress) : 1
   return { ...values, object: scene.object, rise: up * down, title: scene.title, titleRise: titleUp * titleDown }
 }
 
